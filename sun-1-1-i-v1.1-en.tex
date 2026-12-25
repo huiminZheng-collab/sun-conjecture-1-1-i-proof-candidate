@@ -1,0 +1,1774 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,tabularx,microtype}
+\usepackage{newtxtext,newtxmath}
+\usepackage{fancyhdr,xcolor,enumitem,needspace,hyperref,bookmark}
+\definecolor{ink}{HTML}{152D41}
+\definecolor{sea}{HTML}{006864}
+\definecolor{muted}{HTML}{485F6D}
+\hypersetup{pdftitle={Zero sums of prescribed length modulo n and their lifts modulo n squared},
+pdfsubject={A computer-assisted proof candidate for Sun's Conjecture 1.1(i), draft 1.1},
+colorlinks=true,urlcolor=sea,linkcolor=ink,citecolor=sea,bookmarksnumbered=true}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\vmax}{\mathsf h}
+\newcommand{\sumset}{\Sigma}
+\newcommand{\step}[1]{\par\needspace{3\baselineskip}\noindent\textbf{#1}\enspace}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\repo}{https://github.com/huiminZheng-collab/sun-conjecture-1-1-i-proof-candidate}
+\newcommand{\finish}{\unskip\nobreak\hfill\(\square\)}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{2.5pt}
+\setlength{\parindent}{1.1em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}ZERO SUMS OF PRESCRIBED LENGTH}
+\fancyhead[R]{\small\color{sea}Sun's Conjecture 1.1(i)\enspace / \enspace Draft 1.1}
+\fancyfoot[L]{\footnotesize\color{muted}Research draft for review\enspace $\cdot$\enspace 2026-12-25T10:26:00Z}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\noindent{\sffamily\bfseries\small\color{sea}ADDITIVE NUMBER THEORY}\hfill
+{\small\color{muted}ENGLISH EDITION\quad / \quad DRAFT 1.1}
+
+\noindent\textcolor{sea}{\rule{\linewidth}{1.2pt}}
+\vspace{4mm}
+
+\noindent{\fontsize{24}{28}\selectfont\bfseries\color{ink}Zero sums of prescribed length modulo \(n\)\\
+and their lifts modulo \(n^2\)\par}
+\vspace{3mm}
+\noindent{\large\color{ink}A computer-assisted proof candidate for Sun's Conjecture 1.1(i)}
+\par\medskip
+\noindent{\small\color{muted}25 December 2026\qquad 10:26:00 UTC\qquad 18:26:00 UTC+08:00}
+
+\step{Abstract.} Given \(2n-1\) integers, none divisible by \(n>1\), Sun asks for
+\(n\) or \(n+1\) positions whose sum is divisible by \(n\) but not by \(n^2\).
+We present a candidate proof for all \(n\). Appending one term makes the total sum
+zero modulo \(n^2\). Common completions then force short sums to lift uniquely.
+A bound on the largest multiplicity leaves at least two frequent residues.
+With exactly two, we compare intervals of integer sums on segments of a circle.
+With three or more, short relations constrain the frequent terms to an arithmetic
+progression for large \(n\). For the remaining moduli, we give finite certificates
+and separate checking programs. The argument awaits independent mathematical review.
+
+\medskip
+\noindent{\small\color{sea}\href{\repo}{Source files, certificates and replay instructions on GitHub}}
+\par\smallskip\noindent\textcolor{sea}{\rule{\linewidth}{0.45pt}}
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\medskip
+\noindent{\small\color{muted}Revision note. Section~\ref{sec:medium} corrects an assertion about the
+order of an anchor difference in the initial Chinese draft. The finite data are unchanged.
+The proof here is independent of the supplementary note on Lin's inverse theorem.}
+\clearpage
+
+\section{The assertion and the reduction to short sums}
+\step{Conjecture 1.1(i) of Sun \cite{Sun}.} Let \(n>1\) and let
+\(A=(a_i)_{i=1}^{2n-1}\) be integers with \(n\nmid a_i\) for every \(i\).
+There exists a set \(I\) of positions such that
+\[
+ |I|\in\{n,n+1\},\qquad n\mid\sum_{i\in I}a_i,\qquad
+ n^2\nmid\sum_{i\in I}a_i.
+\]
+Only this part of the conjecture is considered. In particular, an input term can
+have a nontrivial common divisor with a composite modulus.
+
+Write \(C_r=\Z/r\Z\), \(G=C_{n^2}\), and put a bar over an element or sequence
+for projection to \(C_n\). We use products for concatenation, \(x^j\) for \(j\)
+copies, \(U\mid S\) for a subsequence chosen by position, and \(\sigma\) for the sum.
+Write \(\Sigma_k(S)\) for the set of sums of exactly \(k\) positions, including
+\(\Sigma_0(S)=\{0\}\). Intervals of coordinates are integer intervals, of width
+equal to the difference of their endpoints. A good selection meets all three
+conditions above. A bad input has none.
+
+Suppose there is a counterexample and choose its modulus \(n\) least. In the
+composite case we may use the assertion at each proper divisor greater than one.
+Append \(z=-\sigma(A)\) in \(G\) to obtain \(S=Az\) of length \(2n\).
+Call a sequence \emph{exceptional} if every \(n\)-term sum projecting to zero
+is zero in \(G\). Then \(S\) is exceptional. For selections containing the
+appended position use their complements. We use the \(n+1\) condition only on \(A\).
+
+\step{Common completion.} If \(U,V\) have equal lengths and equal projected sums,
+it suffices to find a single \(P\) outside both such that \(UP,VP\) have length \(n\)
+and projected sum zero. Exceptionality then gives
+\[
+ \sigma(U)=-\sigma(P)=\sigma(V)\quad\text{in }G.
+\]
+The two selections may share positions with each other. When necessary we delete
+additional positions to apply a uniform completion bound.
+
+The maximum projected multiplicity in \(S\) will be \(H=n-m\). Set
+\(t=\lfloor(n+3)/8\rfloor\), and call a residue \emph{heavy} if it occurs more
+than \(t\) times. After the multiplicity bound, (7) gives at least two heavy
+residues. Sections~\ref{sec:two}--\ref{sec:seg} exclude exactly two.
+Sections~\ref{sec:three}--\ref{sec:even} treat larger supports, with the finite
+steps in Sections~\ref{sec:finite}--\ref{sec:check}. Section~\ref{sec:prime}
+specifies the changes for primes. Our replacements and triangular arrays of
+sums draw on Lin \cite{Lin}. We prove the versions needed here, including the
+case where the appended term is a nonunit.
+
+\step{Inputs.} We use the Erd\H{o}s--Ginzburg--Ziv theorem (EGZ), which gives
+an \(r\)-term zero sum among \(2r-1\) terms of \(C_r\), and the fact that
+\(r\) terms of \(C_r\) have a nonempty zero sum, by partial sums. We use Kneser's
+addition theorem and the fixed-length subsum theorem \cite[Theorems B and C]{Gry}.
+In the latter, if \(H_0\) stabilizes \(\Sigma_k(R)\) and is its full stabilizer,
+and \(c_i\) count terms in its cosets, then
+\[
+ |\Sigma_k(R)|\ \ge\ \bigl(\textstyle\sum_i\min(c_i,k)-k+1\bigr)|H_0|,
+ \qquad 1\le k\le |R|.
+\]
+The truncation is the maximum size of a subsequence with at most \(k\) copies
+in each quotient class. We also use Savchev--Chen \cite[Theorem 8]{SC}.
+A zero-sum-free sequence of length \(l>n/2\) in \(C_n\) can be written in
+positive integer coefficients of a generator with total less than \(n\).
+For a minimal zero sum of length \(l>(n+2)/2\), delete one term and restore it
+with the positive coefficient completing the total to \(n\). In both cases
+at least \(2l-n\) terms have coefficient one.
+
+\section{Concentration and the first completion}
+\step{Concentration.} Write \(n=dr\) with \(d,r\ge2\). Suppose at least
+\(n+2r-1\) terms of \(A\) lie in one class \(e\bmod d\), written \(e+db_i\).
+If \(e\ne0\bmod d\), a good \(n\)-term selection exists even without any
+restriction on individual terms. If \(e=0\), use the assertion at \(r\).
+Indeed, EGZ on the \(b_i\) gives \(d\) disjoint \(r\)-term blocks with original sums
+\(B_j=re+nk_j\), leaving at least \(2r-1\) terms. For \(e\ne0\) take one more
+block. Under badness every \(d\) blocks sum to zero in \(G\), so all \(B_j\)
+are equal there. Then \(dB_j=n(e+dk_j)=0\) forces \(d\mid e\).
+For \(e=0\) all \(b_i\) are nonzero modulo \(r\). Induction gives a remaining
+block of length \(r\) or \(r+1\) with original sum \(B_*=nk_*\), \(r\nmid k_*\).
+Replace any one of the first \(d\) blocks by this block. Badness gives
+\(B_j=B_*\) in \(G\) for each \(j\), hence \(dB_*=0\), a contradiction.
+In particular, one class modulo a proper divisor cannot contain all of \(A\).
+
+\step{Multiplicity at least \(n\) in \(A\).} In a bad input, a class \(a\bmod n\)
+of size at least \(n+1\) has constant lift, by exchanging selected and unselected
+positions in an \(n\)-term selection from that class. Its \(n\)-term sum is then
+nonzero in \(G\). For size exactly \(n\), subtract \(a\) from each of the other
+\(n-1\) residues. Any nonempty zero sum of these differences gives an \(n\)-term
+selection using the class partially, with the same consequence. Otherwise
+the differences are all one generator \(g\) \cite[Lemma 4.1]{Sun}. Indeed, all
+\(n\) partial sums including the empty one are distinct. Interchanging adjacent
+terms changes at most one of them and hence changes none. Choose \(kg=-a\)
+with \(1\le k<n\). The case \(k=1\) would give a zero input residue. Use \(k\)
+of the other terms and \(n+1-k\) of the class. Once more it is used partially.
+Thus each input class has at most \(n-1\) terms.
+
+\step{One deletion pair.} For composite \(n\) under the induction hypothesis,
+deleting any two positions of \(S\) leaves all \(n-1\) term sums modulo \(n\).
+We may take \(n=4\) from Section~\ref{sec:check}. At most one class reaches
+\(n\) in \(S\), necessarily a nonzero class. First require that if there is such a
+class, at least one deletion is from it. The resulting assertion will compare
+any two positions in that class, forcing a constant lift and an impossible
+\(n\)-term sum. Then the deletion restriction disappears. The same comparison
+shows projection is injective on the support of \(S\).
+
+Let \(R\) be the remaining sequence. If the sumset is proper, its stabilizer has
+order \(h\) and index \(d=n/h\ge2\). With \(E=\sum_i(c_i-n+1)_+\) for the
+counts modulo \(d\), the subsum theorem gives
+\((n-E)h\le(d-1)h\). For \(h=1\) this contradicts \(E=0\).
+Otherwise only one class can have excess, giving at least \(2n-d\) terms
+there, of which at least \(2n-d-1\) belong to \(A\). The excess over the
+concentration threshold is \((d-2)(h-1)-2\). For \(d\ge3\) only
+\((d,h)=(3,2)\) needs attention. In that case \(S\) has nine terms in a class
+modulo 3. For a nonzero class apply the first concentration argument in \(S\).
+For the zero class \(A\) has at least eight copies of \(3\bmod6\), impossible.
+
+\step{The index-two obstruction.} Write \(n=2r\), \(r\ge3\). The preceding count,
+the parity of the total sum, and concentration leave exactly \(4r-2\) positions
+of one parity in \(S\), say \(V\), and two others. Write the terms of \(V\)
+as \(e+2b_i\), \(e=0,1\). Call \(r\) positions with \(b\)-sum zero modulo \(r\)
+a block, with original sum \(\beta\) in \(G\). Thus \(\bar\beta=re\).
+Disjoint blocks have opposite sums. Intersecting blocks have equal sums since
+there are at least \(2r-1\) positions outside their union for a common disjoint block.
+
+If all block sums coincide, EGZ gives two disjoint blocks and \(2\beta=0\).
+Thus \(\beta\) is a multiple of \(nr\), excluding \(e=1\). For \(e=0\), use
+induction on the \(b_i\) in \(V\cap A\) to choose \(r\) or \(r+1\) terms with
+original sum \(nk\), \(r\nmid k\). At least \(3r-4\ge2r-1\) positions remain
+there for a disjoint block, giving a good selection.
+
+Otherwise the sums are \(\beta,-\beta\), with \(2\beta\ne0\).
+Let \(X,Y\) be the unions of all blocks of the respective types. They are
+disjoint. A position outside both together with \(r-1\) positions from each
+would, by EGZ, give a block contained in neither. Similarly any \(r\) positions
+of one side, combined with \(r-1\) of the other, must themselves form a block.
+Neither side can have \(2r\) positions, so both have \(2r-1\). Exchanges make
+each side constant in \(G\), with values \(x,y\). Then \(x+y=0\bmod 4r\).
+The order of \(\bar x-\bar y\) is \(r\), since a smaller order would give a mixed
+block. Hence \(\gcd(x,r)=1\). Changing the number of \(x\)'s by \(r\) with the
+total number from \(V\) fixed changes the sum by \(2\beta\ne0\).
+
+For \(e=1\) take an even outside term \(t_0\) in \(A\). Solve
+\(t_0+2kx=0\bmod n\), \(1\le k<r\). If \(z\notin V\), add \(2r\) terms from \(V\)
+with \(k\) or \(k+r\) copies of \(x\). Both projections vanish, a contradiction.
+If \(z\in V\), say in \(X\), both outside terms \(t_0,t_1\) belong to \(A\),
+with \(t_0+t_1=0\bmod4r\). The selections
+\(t_0x^ky^{2r-k}\) and \(t_1x^{r-k}y^{r+k}\) are available and project to zero.
+Their sums together are \(-2rx\ne0\bmod4r\).
+
+For \(e=0\), \(r\) is odd. If \(z\notin V\), take \(2r+1\) terms of \(V\)
+with \((r+1)/2\) or \((3r+1)/2\) copies of \(x\). If \(z\in V\), take both
+outside terms, which sum to zero modulo \(n\), and \(2r-1\) terms of \(V\)
+with \((r-1)/2\) or \((3r-1)/2\) copies of \(x\).
+The largest side counts are at most \(2r-1\) and \(2r-2\), respectively.
+Each projection vanishes since the two side counts differ by \(\pm r\) and
+\(x\) is even. The two lifts differ, a contradiction.\finish
+
+\section{The extremal multiplicity \texorpdfstring{\(n-1\)}{n-1}}
+\label{sec:extreme}
+\step{Lemma.} Let \(n\ge5\) be odd or \(n\ge10\) be even. Let \(T\) be
+exceptional of length \(2n\), with projection injective on its support and
+at most one term projecting to zero. If its maximum multiplicity is \(n-1\),
+two classes have this multiplicity.
+
+\step{Proof.} Suppose only \(a\) does. Remove its copies and subtract \(a\)
+from the rest, obtaining \(Q\) of length \(n+1\) with no projected zero term and
+multiplicities at most \(n-2\). Put \(c=-na\ne0\).
+Here a zero block means a nonempty subsequence with projected sum zero.
+Every such block in \(Q\) of length at most \(n\) has sum \(c\) in \(G\), by
+padding with \(a\). If \(\sigma(\bar Q)=0\), put \(B=Q\). Otherwise append
+\(2c-\sigma(Q)\) to \(Q\) to form \(B\). Now \(|B|=n+\varepsilon\),
+\(\varepsilon\in\{1,2\}\), and \(\bar B\) sums to zero and has no zero term.
+Every proper zero block of \(B\) has sum \(c\), by considering the side of
+the partition avoiding the auxiliary term when present.
+
+Take a shortest zero block \(U\), put \(r=|U|\) and \(V=B\setminus U\).
+Both are nonempty by the partial sums bound. The block \(V\) is minimal,
+since splitting it into two zero blocks gives \(c=2c\). Thus \(2\le r\le |V|\).
+
+\subsection{Two equal blocks at the threshold}
+Let \(h=\lfloor n/2\rfloor\). Suppose \(|U|=|V|=h+1\). This includes odd
+\(n\) with \(\varepsilon=1\) and even \(n\) with \(\varepsilon=2\).
+Every zero block of \(Q\) of length at most \(n\) has length \(h+1\), by taking
+its complement in \(B\). Append \(h-1\) zeros to \(\bar Q\). Its \(h\)-term
+sums miss zero. For stabilizer index \(d\ge2\) the sum of multiplicities
+modulo \(d\) truncated at \(h\) is at most \(h+d-2\).
+If \(d<n\), then \(d\le h\). If the zero class reaches \(h\), at most \(d-2\)
+terms lie outside, leaving at least \(n+3-d\ge n/d\) terms of \(Q\) in the
+subgroup. These give a zero block of length at most \(n/d\le h\).
+Otherwise the zero class contains only the appended zeros, and the remaining
+truncated count is at most \(d-1<h\), impossible. Thus \(d=n\).
+The untruncated length \(n+h\) forces some \(g\) to occur \(L\ge h+1\) times.
+Its order exceeds \(h\), hence equals \(n\).
+
+Write the other \(n+1-L\ge3\) projections as \(t_i g\) in decreasing order
+of \(t_i\). Then \(2\le t_i\le n-h\), or we can complete a shorter block.
+Take the shortest prefix of sum \(s\ge n-L\) and length \(k\). We have
+\(k\le\lceil(n-L)/2\rceil\le\lceil h/2\rceil\) and
+\(s\le n-L-1+n-h\le n-1\). A later term exists.
+Completing with \(n-s\) copies of \(g\) gives \(n-s+k=h+1\).
+Every later coefficient must exceed \(h+1-k\), since otherwise it replaces
+that many \(g\)'s to shorten the block. For \(k\ge2\),
+\(k(h+1-k)>h\) and so
+\(t_{k+1}\le\lfloor1+(n-h-1)/k\rfloor\le h+1-k\).
+For \(k=1\) we must have \(n=2h+1\) and all \(t_i=h+1\).
+Three of them with \(h-1\) copies of \(g\) have coefficient sum \(2n\)
+and length \(h+2\le n\), also impossible.
+
+\subsection{A long minimal block}
+Suppose \(|V|>(n+2)/2\). Write its projections in positive coefficients
+of a generator \(g\), summing to \(n\), by \cite[Theorem 8]{SC}.
+At least \(2|V|-n\ge3\) coefficients equal 1.
+We use the elementary fact that \(l\) positive integers of sum \(N<2l\)
+have subset sums filling \([0,N]\). In increasing order, a first gap after a
+prefix of sum \(s\) requires the next term to be at least \(s+2\). For \(s<l\)
+this implies \(N\ge s+(l-s)(s+2)\ge2l\), and for \(s\ge l\) it implies
+\(N\ge2s+2\).
+
+Two terms of coefficient 1 in \(V\) have the same lift. Remove both, leaving
+total \(n-2\) and length \(>(n-2)/2\). For a term of \(U\) projecting to
+\(tg\), choose a subsequence of the remainder of coefficient sum \(t-1\).
+From \(V\) remove this subsequence and either of the two terms, then insert
+the chosen term of \(U\). Both proper zero blocks sum to \(c\), proving the
+claim. Write \(q\) for this lift of order \(n^2\). At most one position is
+auxiliary, so \(Q\) contains \(q\) at least twice. Hence \(a+q\) has nonzero
+projection, giving \(nq\ne c\).
+
+For \(w\in V\) of coefficient \(j\ge2\), we have \(j\le r-\varepsilon+1\)
+and at least \(2(|V|-1)-(n-j)\ge j+1\) ones.
+Remove \(w\) and \(j\) copies of \(q\). The rest has total \(n-2j\) and
+length \(>(n-2j)/2\). If a subsequence of \(U\) projects to \(tg\) with
+\(j\le t\le n-j\), take coefficient sum \(t-j\) from that rest.
+As before, delete this sum from \(V\) together with either \(w\) or \(j\)
+copies of \(q\), then insert the chosen subsequence of \(U\). Thus \(w=jq\).
+
+If every comparison succeeds, \(\sigma(V)=nq=c\), impossible.
+For some \(j\), therefore, all projected subset sums of \(U\) belong to
+\([1-j,j-1]g\). Use signed representatives in that range. A negative term
+\(-s\) requires \(1+s\ge r\) by completion with \(q\)'s. A positive term \(s\)
+has lift \(sq\), by replacing it in \(U\) by \(s\) copies of \(q\), with
+new length at most \(2r-2<|B|\).
+If all terms are positive, their sum is a positive multiple of \(n\).
+The first partial sum \(t\) reaching \(j\) satisfies \(j\le t\le2j-2<n\),
+so \(t\ge n-j+1\). Complete with \(n-t\le j-1\) copies of \(q\).
+This again yields \(nq=c\).
+
+A negative term thus forces \(j=r,\ \varepsilon=1,\ 2r<n\) and
+\(V=q^{n-r}w\). All negative terms have coefficient \(-(r-1)\) and value
+\(z_0=c-(r-1)q\). Let \(l\) count them and \(P\) sum the positive coefficients.
+For \(l=1\), \((P-r+1)q=0\) gives \(P=r-1\), since the absolute coefficient
+is less than \(n^2\). Then \(Q\) has at least \(n-1\) copies of \(q\).
+For \(l\ge2\), two negatives have coefficient \(d=n-2r+2\) modulo \(n\).
+Since \(0<d<n-r+1\), avoidance implies \(d\le r-1\).
+Replacing them by \(d\) copies of \(q\) gives \(2z_0=dq\), hence
+\(2c=nq=(2P+ld)q\). But
+\[
+ n<n+(l-1)(n-2r)\le2P+ld\le(2r-l)(r-1)<n^2,
+\]
+using \(r-l\le P\le(r-l)(r-1)\) and \(d\le r-1\).
+This contradicts the order of \(q\).
+
+\subsection{The even threshold with unequal blocks}
+Only \(n=2h,\ h\ge5,\ B=Q,\ |U|=h,\ |V|=h+1\) remains.
+All proper zero blocks have length \(h\) or \(h+1\).
+Append \(h-2\) zeros to \(\bar Q\). Its \(k=h-1\) term sums miss zero.
+The truncated count for stabilizer index \(d\) is at most \(k+d-2\).
+For \(d=n\) this is \(3h-3<3h-1\), giving a residue of multiplicity at least \(h\).
+For \(2\le d\le h\), if the zero class reaches \(k\), at least \(2h+3-d\)
+original terms are in the subgroup. For \(d\ge3\) a zero block of length
+at most \(2h/d<h\) follows. For \(d=2\) all terms lie there. Extract two
+blocks of length \(h\) by partial sums, leaving one zero term, impossible.
+If the zero class has just \(h-2\) terms, the other classes have truncated
+count at most \(d-1\le k\). One must reach \(k\), forcing \(d=h\) and all
+of \(Q\) into one nonzero class modulo \(h\), contrary to the total sum.
+
+Take a residue \(g\) of multiplicity \(L\ge h\) and lift \(G_0\) in \(Q\).
+Its order is \(h\) or \(2h\). There are \(2h+1-L\in[3,h+1]\) other terms.
+If its order is \(h\), every other term lies outside \(\langle g\rangle\),
+or completion gives a shorter block. Their number is even, hence at least four.
+Two such terms \(X,Y\) have projected sum \(jg\) with \(j=1,2\), since all
+other choices yield a short block. Comparing completions with \(g^h\) gives
+\(X+Y=jG_0\). If \(X=Y\), then \(j=2\) gives \(2(X-G_0)=0\) and \(\bar X=g\)
+as \(n\) is even. For \(j=1\), \(nX=hG_0=c\) makes \(a+X\) a repeated
+projected zero. Both are impossible. All outside values are distinct, yet
+fixing one leaves at most two possible partners.
+
+If the order is \(2h\), write the others as \(t_i g\) in decreasing order,
+\(2\le t_i\le h+1\). If \(h+1\) occurs, no \(2\le y\le h-1\) can coexist,
+by adding \(h-1-y\) copies of \(g\). The coefficient \(h\) occurs at most once.
+For the lift \(X\) of \((h+1)g\), compare \(X^3G_0^{h-3}\) and \(XG_0^{h-1}\)
+if three copies exist. Otherwise compare \(X^2YG_0^{h-2}\) and \(YG_0^h\)
+where \(Y\) has coefficient \(h\). Both give \(2(X-G_0)=0\), impossible.
+
+Now \(t_i\le h\), and \(\sum(t_i-1)\ge2h-1\) since the full coefficient
+sum is a multiple of \(2h\) greater than \(2h\). Take the shortest prefix
+of length \(k\) and sum \(s\ge2h-L\). Then \(k\le\lceil h/2\rceil,\ s\le2h\).
+Complete with \(2h-s\) copies of \(g\). Thus \(s-k\) equals \(h-1\) or \(h\),
+so a later term exists by the excess bound. If \(k\ge2\),
+\(t_{k+1}\le\lfloor1+h/k\rfloor\le h-k\le2h-s\), using \(k(h-k)>h\).
+If \(k=1\), \(s=h\) also suffices. Each later term can replace its coefficient
+in copies of \(g\), so \(s-k=h-1\) and every later coefficient is 2.
+The excess is at most \(2h-k\), forcing \(k=1\) and \(h\) later terms.
+Replace four \(g\)'s by two of these terms to obtain length \(h-1\), a
+contradiction. This proves the lemma.\finish
+
+\subsection{Excluding two classes of multiplicity \(n-1\)}
+For \(S=a^{n-1}b^{n-1}xy\), let \(D=a-b\).
+If \(d=\gcd(D,n)\ge3\), at least \(2n-3\ge n+2n/d-1\) positions of \(A\)
+are in one class modulo \(d\), impossible by concentration for the composite
+moduli under consideration. If \(d=2\), the parity argument of Section 2
+excludes \(2n-2\) terms of one parity. Thus \(D\) is a unit. Completing each
+of \(x,y\) with centers gives
+\[
+ x=-ia-(n-1-i)b,\quad y=-ja-(n-1-j)b,\quad 1\le i,j\le n-2.
+\]
+Since \(\sigma(S)=0\), we have \(i+j=n-1\).
+If \(z=y\), up to symmetry choose \(B\bar D=-\bar b\), \(2\le B\le n-1\).
+Write \(C=B+i-sn\in[0,n-1]\) with \(s=0,1\). Then \(C\bar D=-\bar x\ne0\).
+The \(n+1\) terms \(a^Bb^{n+1-B}\) and \(a^Cb^{n-C}x\) both project to
+zero and lie in \(A\). Their sums differ by \(-nb-snD\ne0\).
+
+If \(z\) is an \(a\) position, every projected zero sum of length \(n-1\)
+containing it has actual sum zero, by taking complements in \(A\).
+Write \(\bar b=\lambda\bar D,\ 1\le\lambda\le n-2\).
+Compare \(a^\lambda b^{n-1-\lambda}\) with \(a^\alpha b^{n-2-\alpha}x\)
+where \(\alpha\equiv\lambda+i\bmod n\) if \(1\le\alpha\le n-2\).
+The difference is \((\alpha-\lambda-i)D-nb\in\{-nb,-na\}\), impossible.
+Likewise for \(\lambda+j\). Thus both residues are 0 or \(n-1\).
+Mixed endpoints force \(2\lambda=0\bmod n\), possible only for even \(n\)
+with \(\lambda=n/2,\ \{i,j\}=\{n/2,n/2-1\}\), giving a zero projection in \(A\).
+Equal endpoints force \(2\lambda=\pm1\bmod n\), so \(n\) is odd and
+\(i=j=(n-1)/2\). If both are \(n-1\), \(\lambda=i\) and both \(x,y\) project
+to zero. If both are 0, \(\lambda=(n+1)/2\). Comparing
+\(a^{\lambda-1}b^{n-2-\lambda}xy\) with the first selection gives
+\(-n(a+b)\ne0\), since \(\overline{a+b}=2\bar D\). This excludes the pair.
+
+\section{A uniform upper bound on multiplicity}
+\label{sec:height}
+\step{Proposition.} For \(n\ge9\), let \(T\) have length \(2n\), injective
+projection on its support, at most one position over zero and maximum
+multiplicity \(n-m\). If \(m\ge2\) and \(n\ge4m-7\), then \(T\) cannot be
+exceptional. No assumption on its total sum is required.
+
+\step{Proof.} Suppose otherwise and fix a most frequent value \(a\).
+Remove its copies and subtract \(a\) from the other terms to obtain \(Q\)
+of length \(n+m\), without any zero projection. Put \(c=-na\ne0\).
+By completing with copies of \(a\),
+\[
+ D\mid Q,\quad \sigma(\bar D)=0,\quad m\le|D|\le n
+ \quad\Longrightarrow\quad \sigma(D)=c. \tag{1}
+\]
+Induct strongly on \(m\). For any \(B\mid Q\) of size \(1\le b<m\), change
+the corresponding original terms to \(a\). The new sequence has a unique
+most frequent value and parameter \(m-b\). Section~\ref{sec:extreme} or the
+induction hypothesis excludes exceptionality. Taking a witness and using
+(1), the noncentral part gives
+\[
+ W\mid Q\setminus B,\qquad m-b\le|W|<m,\qquad
+ \sigma(\bar W)=0,\qquad \sigma(W)\ne c. \tag{2}
+\]
+This is impossible for \(m=2\). Call zero blocks of length below \(m\) short.
+If \(B\) is a short zero block, then \(\sigma(BW)=c\), so \(\sigma(B)\ne0\).
+
+For disjoint short zero blocks \(B,W\) with \(|BW|\ge m\), any zero block
+\(F\) in the remainder satisfies
+\[
+ |F|\ge n-|B|+1. \tag{3}
+\]
+Otherwise, if \(F\) is short, comparing \(BW,BWF\) gives \(\sigma(F)=0\)
+since \(3m-3\le n\). If \(|F|\ge m\), compare \(F,FB\) to obtain
+\(\sigma(B)=0\). For \(m=3\), apply (2) to one position and then to the
+resulting two-term block, obtaining two disjoint pairs. The remaining \(n-1\)
+terms are zero-sum-free or minimally zero-sum by (3), giving at least \(n-2\)
+equal projections, a contradiction.
+
+Let \(m\ge4\). If \(B\) is a zero block of size \(b\le\lfloor(m+1)/2\rfloor\),
+take \(W\) from (2). Outside \(BW\) take a minimal zero block if one exists,
+otherwise the entire remainder. By (3) and the remaining length, this gives
+\(l\ge n-b+1>(n+2)/2\) terms. At least \(2l-n\ge n-2b+2>n-m\) agree, so
+\[
+ \text{every zero block has length at least }\lfloor(m+1)/2\rfloor+1. \tag{4}
+\]
+Apply (2) first to a singleton to obtain \(U\) of length \(m-1\), then to
+\(U\) to obtain a disjoint short zero block \(W\). Write \(w=|W|,\ K=m-1+w\).
+By (3) with \(W\) first, \(V=Q\setminus UW\) is zero-sum-free or minimally
+zero-sum of length \(n+1-w>(n+2)/2\). In positive coefficients of total
+at most \(n\) relative to a generator \(g\), the common lift \(q\) of \(g\)
+has multiplicity \(v\ge n+2-2w\ge n-K+2\), also \(v\ge2m-3\).
+Consequently \(nq\ne c\).
+
+If a subset of \(UW\) projects to \(rg\) with \(K-2\le r\le n-K+2\),
+choose such a subset \(D\) with \(2\le|D|\le K-2\). A singleton can acquire
+the other whole block and a subset of size \(K-1\) can lose a whole block,
+since both blocks have length at least three. For \(D'=UW\setminus D\),
+\(Dq^{n-r}\) and \(D'q^r\) can each be chosen and have lengths in \([K,n]\).
+They may reuse copies of \(q\). By (1), \(2c=\sigma(UW)+nq=c+nq\), impossible.
+Thus
+\[
+ \left(\bigcup_{i=0}^K\Sigma_i(\overline{UW})\right)
+       \cap[K-2,n-K+2]g=\varnothing. \tag{5}
+\]
+
+Each term of \(UW\) has a unique signed coefficient \(\pm s\),
+\(1\le s\le K-3\). Let \(X\) be its block, \(Y\) the other.
+For a positive coefficient replace the term by \(s\) copies of \(q\).
+The new total length is at most \(2K-4\le n\), so (1) gives the value \(sq\).
+If \(|X|-1+s\ge m\), the same replacement in \(X\) gives
+\(\sigma(X)=c\), contrary to \(\sigma(Y)\ne0\). Thus \(s\le m-|X|\le m-w\).
+For a negative coefficient append \(s\) copies of \(q\) to the term.
+By (4), \(s\ge\lfloor(m+1)/2\rfloor\). If \(s\ge m-1\), the block before
+and after adjoining \(Y\) has length in \([m,n]\), as \(1+s+|Y|\le m+K-3\).
+This forces \(\sigma(Y)=0\). Thus \(s\le m-2\). Two negatives in \(X\) could
+be completed with at most \(2m-4\le v\) copies of \(q\). Before and after
+adjoining \(Y\) the lengths are between \(m\) and \(3m-3\le n\), again impossible.
+There are at least \(K-2\) positive terms. The first partial sum of their
+coefficients reaching \(K-2\) is at most \(K-2+m-w-1=2m-4\le n-K+2\),
+contradicting (5).\finish
+
+For a minimal composite counterexample with \(n\ge10\), we have proved
+\[
+ H=n-m<(3n-7)/4,\qquad m>(n+7)/4.
+\]
+
+\section{Completion of several positions}
+\label{sec:complete}
+\subsection{A balanced partition}
+For odd composite \(n\ge15\) let \(p\) be the least prime factor. If
+\[
+ 2v\le m+1,\qquad 2v\le n-2n/p-p+2,\qquad v\ge1, \tag{6}
+\]
+deleting any \(2v\) positions leaves all \(k=n-v\) term sums modulo \(n\).
+In particular \(v=t\) works, since the second bound is at least \(n/3-1\),
+which is at least \((n+3)/4\) for \(n\ge21\), and \(n=15\) allows \(v=2\).
+
+Put \(b=(n-2v+1)/2\). Distribute the remaining terms alternately, with equal
+residues consecutive, to form \(X,Y\) of length \(k\) each. Each original
+class has at most \(b\) positions per side, with counts differing by at most one.
+Use projected sums throughout this argument. Consider
+\(M=\sigma(Y)+\Sigma_b(X)-\Sigma_b(Y)\subseteq\Sigma_k(XY)\).
+If \(M\) is proper, take its stabilizer of index \(d\) and order \(h=n/d\).
+In the quotient both summands and their sum have trivial stabilizer.
+The two Kneser bounds imply
+\[
+ F_X+F_Y\le d-2,\qquad
+ F_Z=\sum_{i\bmod d}\min\{\mathsf v_i(Z\bmod d),b\}-b,
+\]
+where \(\mathsf v_i\) denotes multiplicity. For \(h=1\), \(2(k-b)=n-1\)
+is too large. For \(h>1\), \(p\le d\le n/p\) and \(b\ge n/p+(p-1)/2>d\).
+Call a quotient class excessive on a side if its count exceeds \(b\).
+No excessive class gives \(F_Z=k-b\), and two give \(F_Z\ge b\). Hence
+each side has exactly one, with \(F_Z\) its outside count. Distinct main
+classes imply \(F_X+F_Y\ge k-h>d-2\), since class counts differ by at most
+\(h\) across the partition. A common class contains at least
+\(2k-d+1\ge n+2h-1\) terms of \(A\), by (6) and
+\(d+2n/d\le p+2n/p\) by convexity. This contradicts concentration.
+
+\step{A useful variant.} For later prescribed deletions take
+\(b=\lceil(n-2v)/2\rceil\) and assume each remaining multiplicity is at most
+\(2b\). The same single-main-class conclusion holds at a proper quotient if
+\[
+ k-b>d-2,\quad 2b>d-2,\quad d+h<2b+3,\quad k-h>d-2.
+\]
+Indeed, if one side has a unique excessive class \(C\) and the other has
+several, the latter has at least \(b+1\) terms outside \(C\) and contributes
+at least \(b\). The former has at least \(b+1-h\) outside, a contradiction.
+If \(b>d-2\), multiple excessive classes are excluded separately.
+Once there is a common class, at most \(d-2\) terms lie outside it.
+The trivial stabilizer is always excluded by \(2(k-b)\ge n-1\).
+
+\subsection{Even moduli and three disjoint blocks}
+Let \(n=2h\ge10\), \(t=\lfloor(h+1)/4\rfloor\).
+No \(4h-2t\) terms of \(S\) have one parity. Suppose \(V\) is such a sequence,
+write the terms \(e+2b_i\), and put \(r=h-2t\), so \(|V|=3h+r\) and
+\(2r\ge h-1\). The \(r\)-term sums of the \(b_i\) cover \(C_h\).
+Otherwise for some stabilizer index \(d\ge2\), with counts modulo \(d\),
+\[
+ \sum_i\min(c_i,r)\le r+d-2. \tag{6a}
+\]
+For \(d=h\), \(c_i<(6h-7)/4\). Three classes reaching \(r\) contribute
+\(3r\ge r+h-1\). Otherwise truncation loses at most \(2((6h-7)/4-r)\),
+leaving at least \(3r+7/2\). For \(d<h\), \(d\le h/2\). Concentration
+modulo \(2d\) gives \(c_i\le2h+2h/d-1\) including the appended position.
+Two classes reaching \(r\) suffice, since \(2r\ge r+d-1\).
+With one such class there are at least \(h+r-2h/d+1\ge d-1\) others,
+and without one the count is unchanged. This proves coverage.
+
+Choose \(r\) positions with sum congruent to the total \(b\)-sum. The other
+\(3h\) split into three \(h\)-term zero blocks modulo \(h\), by EGZ twice
+and the total. Their original sums \(\beta_i\) satisfy \(\beta_i+\beta_j=0\)
+in \(G\) for distinct blocks, hence \(2\beta_i=0\).
+Each is a multiple of \(nh\), excluding \(e=1\) as \(\bar\beta_i=he\).
+Keep one block avoiding \(z\). At least \(2h+r-1\) positions remain in \(V\cap A\).
+For \(e=0\) their \(b_i\)'s are nonzero modulo \(h\), so induction gives
+\(h\) or \(h+1\) terms of original sum \(nk\) with \(h\nmid k\).
+Adding the kept block contradicts badness. Since parity counts are even,
+both are at least \(2t+2\).
+
+After deleting \(2t\) positions use \(b=h-t,\ k=n-t\), with \(H\le2b\).
+The variant above applies for \(2\le d\le h\), since \(d+n/d\le h+2<2b+3\).
+Index 2 is excluded by the preceding result. For \(d\ge3\),
+\(d+2n/d\le n-2t+2\) by the endpoints \(3,h\) for \(n\ge18\).
+For \(10,12,14,16\) check respectively \(d=5\), \(3,4,6\), \(7\), \(4,8\).
+Concentration now excludes a common main class. This proves full completion.
+
+\subsection{Short sums and multiplicities}
+For all admissible lengths \(v\), delete the positions of two equal projected
+\(v\)-sums, padding the deletion to \(2v\), and complete. Projection is therefore
+injective on \(\Sigma_v(S)\). Shorter choices may also be padded by common
+positions. A nontrivial stabilizer of this sumset in \(G\) would contain a
+prime-order subgroup, which lies in the projection kernel. Hence the stabilizer
+is trivial. For decreasing multiplicities \(v_i\), taking length \(t\) yields
+\[
+ \sum_i\min(v_i,t)\le n+t-1,\qquad \sum_i(v_i-t)_+\ge n-t+1. \tag{7}
+\]
+Thus \(q=\#\{i:v_i>t\}\ge2\) and the heavy positions number at least
+\(n+(q-1)t+1\). Two distinct values with at least \(t\) copies each have
+projected difference of order \(>t\). Indeed, for order \(j\le t\), comparing
+\(j\) copies gives \(j(a-b)=0\) in \(G\), impossible since \(j\mid n\).
+
+\section{Exactly two heavy residues}
+\label{sec:two}
+Suppose \(q=2\), with centers \(a,b\) of multiplicities \(H=n-m\ge L=n-j\)
+and difference \(D=b-a\). The remaining \(m+j\) positions form \(E\).
+Put \(s=H+L-n\ge t+1\), so \(L=m+s,\ H=j+s\).
+The following useful local consequences also explain why differences in
+\(G\) rather than just differences modulo \(n\) matter. For \(F\mid E\),
+\(|F|=r\le t\), if \(\sigma(\bar F)=r\bar a+z'\bar D\) and \(r-t\le z'\le t\),
+then
+\[
+ \sigma(F)=ra+z'D\quad\text{in }G. \tag{8}
+\]
+Compare \(Fb^ua^{t-r-u}\) and \(b^{u+z'}a^{t-u-z'}\), \(u=\max(0,-z')\).
+For a single term such a coordinate \(z'\in[1-t,t]\) is unique since
+the projected order \(R>t\) divides \(n\) and \(RD\ne0\). With multiplicities,
+\[
+ \sum_{z'<0}(1-z')\le m-1,\qquad \sum_{z'>1}z'\le j-1. \tag{9}
+\]
+Indeed, accumulate negative-coordinate terms until their weight \(w\) first
+reaches \(m\). Then \(m\le w\le m+t-1\le L\). For \(r\) terms complete with
+\(w-r\) copies of \(b\) and \(n-w\) of \(a\), giving sum \(na\ne0\) projecting to zero.
+Reflect to obtain the other bound.
+
+\subsection{Excluding nonunit differences of index at least three}
+Suppose \(d=\gcd(D,n)\ge3\) and \(R=n/d\). We have \(t<R\le n/3<L\),
+so \(d<8\). Delete \(R\) copies of each center. Among the remaining \(2k\)
+terms, \(k=n-R\), we seek \(k\) terms of projected sum \(k\bar a\).
+Either deleted block would then complete them, though the actual difference
+is \(RD\ne0\).
+
+First let \(n\) be odd and \(m\ge R-1\). Each remaining multiplicity is at most
+\(n-2R+1\). If the target is missed, the balanced partition with \(v=R\)
+gives a main class \(C\) of index \(e\), \(3\le e\le n/3\), with at most \(e-2\)
+terms outside. Indeed \(2b_0=n-2R+1\ge n/3+1\),
+\(e+n/e\le n/3+3<2b_0+3\), and \(k-n/e>e-2\).
+At least one center lies in \(C\), since \(H+L-2R>n/3\).
+If both lie there, \(e\mid d\), so \(e=d\) as \(d=3,5,7\).
+There are at least \(2k-d+2\ge k+R-1\) terms there. Subtract \(a\), divide
+by \(d\), and take \(d-1\) consecutive disjoint EGZ blocks modulo \(R\).
+This gives the target. If just one lies there, restore its deleted terms,
+giving \(2n-R-e+2\) or more in \(S\). This is at least \(n+2n/e\).
+For \(e=3\) use \(d\ge5\) and \(n-R\ge4n/5\ge2n/3+1\).
+For \(e\ge5\) use \(e+2n/e-2\le\max(3+2n/5,n/3+4)\le2n/3\).
+Concentration gives a contradiction.
+
+For odd modulus with \(m<R-1\), or for even modulus with
+\(m<R\), necessarily \(d=3\). Here and below use the following short-block
+argument. Remove all remaining copies of \(a\) and subtract \(a\) from the
+others, leaving \(k+m\) terms, \(k=2R\). A zero block of length in \([m,k]\)
+suffices, since \(H-R=k-m\). Otherwise repeatedly remove zero blocks shorter
+than \(m\). The total removed is less than \(m\), since the first crossing has
+length at most \(2m-2\le k\). Take a minimal zero block in what remains or all
+of it if there is none. Its length is at least \(2R+1>(n+2)/2\), so some
+generator occurs at least \(R+2\) times. The difference \(D\) is a nongenerator,
+and other multiplicities are at most \(t<R\).
+
+Now take \(n=2h,\ m\ge R\). The balanced partition uses \(b_0=h-R\).
+Each side respects this cap. At index 2 a common main class contains the
+whole remainder, including both centers, forcing all of \(S\) to have one
+parity. For \(d\ge4\) use \(2b_0\ge h,\ e+n/e\le h+2\) at \(3\le e\le h\).
+For \(d=3,\ 3<e<R\), use \(2b_0=R,\ e+n/e<R+3\) by strict convexity.
+Both ranges satisfy the other inequalities in the variant in Section~\ref{sec:complete}.
+For \(d=e=3\), \(b_0=n/6\ge2>e-2\) suffices, and both centers lie in the main
+class. Two EGZ blocks as above give the target.
+
+For \(d=3,\ e=R\) or \(h\), \(R\ge4\) is even and the two centers lie in
+distinct quotient classes. A noncentral residue on one side has multiplicity
+at most \(u=\lceil t/2\rceil\), with \(2u\le b_0=R/2\) by substitution for
+\(R=4,6,8,10\) and \(t+1\le R/2\) thereafter. At \(e=h\) only the two classes
+containing centers can exceed the cap, each by at most \(u\) per side.
+Thus \(F_X+F_Y\ge n-4u>h-2\). At \(e=R\) each class has at most \(b_0+2u\)
+terms per side, giving \(F\ge k-b_0-2u\ge b_0\) for one excessive class,
+and \(F\ge b_0\) also for zero or several. This is impossible.
+
+In all remaining common-class cases, one center lies inside since
+\(H+L-2R>e-2\). Restoring its \(R\) copies gives concentration as
+\(e+2n/e-2\le n-R\). For \(d\ge4,\ n\ge12\) use
+\(\max(1+2n/3,n/2+2)\le3n/4\), and for \(n=10\) check \(e=d=5\).
+For \(d=3,\ 3<e<R\) use \(4\le e\le n/4,\ n\ge18\) and
+\(\max(2+n/2,n/4+6)\le2n/3\). This leaves only \(d=1,2\).
+
+\subsection{Local differences}
+Set \(B=\min(m,\lfloor n/3\rfloor)\) for odd moduli and
+\(B=\min(m-1,\lfloor n/3\rfloor)\) for even moduli. In both cases \(B>n/4\).
+For two positions \(x,y\) we claim
+\[
+ \bar x-\bar y=\delta\bar D,\quad 1\le\delta<B
+ \quad\Longrightarrow\quad x-y=\delta D. \tag{10}
+\]
+Compare \(xa^\delta,yb^\delta\) of length \(v=\delta+1\le B\).
+Choose the center copies away from both endpoints. Each center loses between
+\(v-1\) and \(v+1\) copies from the union, with \(L\ge B+t+1\). The remaining
+maximum is at most \(n-2v+1\) for odd \(n\), and \(n-2v\) for even \(n\).
+
+For odd composites the previous balanced argument with \(R\) replaced by \(v\)
+again yields, in case of failure, a main class of index \(e\) containing exactly
+one center, because \(D\) is a unit and \(H+L-2v>n/3\).
+For \(e=3\), \(L-v-1\ge s-1\ge2\) terms remain outside. For \(e\ge5\),
+restoring \(v-1\) copies gives at least \(2n-v-e+1\) in that class, impossible by
+\(e+2n/e-1\le\max(4+2n/5,n/3+5)\le2n/3\le n-v\).
+
+For \(n=2h\), take \(k=n-v,\ b_0=h-v\). Index 2 is impossible. Both centers
+remain for \(d=1\), and for \(d=2\) the other parity loses at most two terms.
+For \(e=h,n/3\) when integral, the centers are in distinct classes.
+Again \(2u\le b_0\) for \(u=\lceil t/2\rceil\), since \(b_0\ge\lceil n/6\rceil\)
+and \(2u\le(n+10)/8\) for even \(n\), checking the even values below 30 directly.
+For \(e=h\) use the previous \(n-4u\) bound. For \(e=n/3\) one excessive
+class gives \(F\ge h-2u\ge n/6\), and zero or several also give \(F\ge n/6\).
+For the remaining \(3\le e\le n/4\), index 3 uses \(b_0\ge2>e-2\)
+and \(L-v-1>1\). For \(e\ge4\) use \(2b_0\ge n/3,\ e+n/e\le4+n/4<2b_0+3\)
+and \(k-n/e>e-2\). A unique common class contains one center. Restoring
+\(v-1\) copies contradicts concentration by
+\(e+2n/e-1\le\max(3+n/2,n/4+7)\le n-v\), using \(v\le5\) at \(n=16\).
+This proves (10).
+
+\subsection{Two elementary interval facts}
+If an ordered list of integer coordinates has successive gaps at most \(w+1\),
+the sums of a fixed number of terms, added to an interval of width \(w\),
+fill an interval between the corresponding extremes. Move from the first
+selection to the last by advancing a selected position one step into a vacant
+position. Each change is at most \(w+1\).
+
+For a list \(Z\) of length \(M\) and maximum multiplicity \(P\), let \(W(Z,k)\)
+be the difference of the largest and smallest \(k\)-term sums. Delete the
+middle \(h'=|M-2k|\) positions. The difference is the sum of absolute deviations
+of the remaining extremes from any median of those extremes. Thus
+\(W(Z,k)\ge M-h'-P\). If \(h'>0\) choose a deleted median as the reference
+value. At most \(P-1\) remaining terms equal it, improving the bound by one.
+For empty extremes take width zero.
+
+\step{Excluding \(d=2\).} Use step \(\bar D\) on the two parity circles of
+length \(h=n/2\). Each has a gap at least \(B\), since otherwise summing
+(10) around it gives \(hD=0\). There is at most one since \(2B>h\).
+A singleton has gap \(h\). Thus each circle lifts to integer coordinates with
+actual values \(a+xD\) and \(a'+yD\), centers at 0 and 1.
+Reserve \(u=B-2\) pairs \((a,b)\), choosing one from each to give \([0,u]\).
+For the other parity of size \(c\ge2t+2\), take even \(k'\) with
+\(|c-2k'|\le2\), and take \(n-u-k'\) further terms on the center circle.
+Both choices are feasible by their distances from half the respective lengths.
+Using the two facts with caps \(H-u,t\) gives an interval of width at least
+\(n+m-t-4\ge n\). The original sum has the form \(na+k'(a'-a)+xD\).
+As \(k'\) is even, projected zero prescribes one residue of \(x\bmod h\).
+Two solutions differing by \(h\) have different lifts, impossible.
+Thus \(D\) is a unit in both parities.
+
+\section{Cutting the support into segments}
+\label{sec:seg}
+Use the coordinate \(\xi=(\bar x-\bar a)/\bar D\) on \(C_n\).
+A gap of size at least \(B\) exists by (10), and there are at most three.
+Cut at these gaps. Each segment has a common correction \(nu_i\), \(u_i\in C_n\),
+so its terms are \(a+\xi D+nu_i\) in unwrapped integer coordinates.
+The center segment contains \(0,1\), with correction zero. By \(2m\le n-t-1\),
+even \(n=10,14\) are excluded. For odd composites \(B\ge5,\ 4B\ge n+5\)
+by the bounds on \(m\) and \(\lfloor n/3\rfloor\) (check 15 and 21 separately).
+For the remaining even cases \(B\ge4,\ 4B\ge n+4\), checking 12 and 16 separately.
+In both cases \(m-t\ge4\).
+
+\subsection{At most two positions outside the center}
+Let \(c\le2\) be the number outside and take all \(n\) positions from the
+center segment. Reserve \(u=B-2\) pairs as before, leaving a list
+\(z_1\le\cdots\le z_{2N-c}\), \(N=n-u\), from which to take \(N\).
+The support remains intact. The interval \(I\) obtained has width
+\(u+\sum_{i=1}^{N-c}(z_{i+N}-z_i)\).
+Each difference is at least one since the maximum multiplicity is at most
+\(N-2\). For \(c=1,2\) they cannot all equal one. The lowest \(N-c\) entries
+would then be constant or take two consecutive values. The former would
+leave only two values altogether, although \(m+j>c\). In the latter case
+the middle \(c\) entries must be the common value of the two ranges,
+giving \(N\) copies of it. Thus the width is at least \(n-1\) in every case.
+
+The interval avoids 0 and \(n\), since these give actual sums \(na,nb\).
+It cannot contain two consecutive multiples of \(n\), since their actual sums
+differ by \(nD\ne0\). Hence it lies above \(n\) or below zero. Reflecting
+coordinates by \(x\mapsto1-x\) and exchanging the center names if needed,
+assume \(\min I>n\). Both \(m,j\ge B\) still hold.
+In fact \(s\ge u/2+1\). For \(t'=\lceil u/2\rceil>t\), use (7) at \(t'\).
+Here \(2t'\le B-1\le n/3-1\), so (6) applies for odd composites.
+For even \(n\) both centers survive these deletions, giving both parities.
+The balanced partition with \(b_0=n/2-t'\) applies and
+\(e+2n/e\le\max(3+2n/3,n/2+4)\le n-2t'+2\) for \(3\le e\le n/2\).
+Thus completion holds and there are still just two heavy classes. For
+\(t'\le t\) use \(s\ge t+1\) directly.
+
+Now \(z=z_N>1\), so the first \(N\) entries contain all the remaining center
+terms and \(u-s\) others. Hence \(n<L-u+(u-s)z\), so
+\((u-s)z>j+u\ge2u\), implying \(z>4\).
+In the width formula the lowest \(N-c\) entries still have sum at most
+\(L-u+(u-s)z\), and the highest \(N-c\) have sum at least \((N-c)z\).
+Consequently
+\[
+ \operatorname{diam}I\ge(n-2u+s-c)z-L+2u
+ >3n-6u+4s+j-4c\ge2n,
+\]
+by \(s\ge u/2+1,\ j\ge u+2,\ n\ge3u+6\), impossible.
+
+\subsection{Three segments}
+Number the segments cyclically from the center. For a forward jump from
+one segment to the next the distance is in \([B,n-2B]\).
+Subtracting the distance times \(D\), the three possible increments are
+\(nu_1,\ n(u_2-u_1),\ n(-u_2-\bar D)\), including the wrap.
+
+Whenever the middle segment has two positions, use distinct ones as
+the incoming endpoint and outgoing start of two edges of lengths \(g,h'\).
+Compare this pair of positions with the two other endpoints.
+For \(g\ge h'\) add \(g-h'\) copies of \(a\) to the first pair and as many
+\(b\)'s to the other. Reverse for \(g<h'\). The projected sums agree and
+the lengths are \(v=2+|g-h'|\le2+n-3B\), at most \(B-1\) for odd \(n\)
+and \(B-2\) for even \(n\). Fill away from all endpoints. At most two
+endpoints are in the center segment, so each center loses between \(v-2\)
+and \(v\) terms, with \(L\ge B+2\).
+
+The prescribed deletion argument for (10) applies. The maximum remaining
+multiplicity is at most \(n-2v+1\) for odd \(n\), \(n-2v\) for even \(n\).
+Index 2 sees both centers. The even cases \(e=n/2,n/3\) use the same
+small-class count. Index 3 has at least \(L-v>1\) copies of a center outside.
+For the other indices restore \(v-2\) copies of the center inside, obtaining
+at least \(2n-v-e\) positions in one class. Concentration follows from
+\[
+ e+2n/e\le
+ \begin{cases}
+ \max(5+2n/5,n/3+6)\le 2n/3+1 & (n\text{ odd}),\\
+ \max(4+n/2,n/4+8)\le 2n/3+2 & (n\text{ even})
+ \end{cases}
+ \quad\le n-v .
+\]
+In the even case three gaps and the distance 1 imply \(n\ge16\).
+Thus the two corrected increments agree. The center segment and at least
+one outer segment have two positions, so all three increments agree.
+In particular \(3u_1=-\bar D\), excluding \(3\mid n\).
+
+For \(3\nmid n\), write \(y=3\xi-in\) on segment \(i\), so the actual value
+is \(a+y(D/3)\) in \(G\). The centers are at \(0,3\), and the segments have
+distinct residues modulo 3. Set \(W=n-3B\). We have \(1\le W\le n/4\) and
+\(W\le m-2\), by the bounds on \(4B\) or \(W\le2\) when \(B=\lfloor n/3\rfloor\).
+A forward crossing of a gap \(g\) changes \(y\) by \(3g-n\ge-W\).
+Thus in sorted order no gap exceeds \(W\), since a larger gap would have to
+be crossed downwards. Any triple from distinct segments has diameter at most
+\(2W\), since one of the two directions between each pair crosses one gap
+and has distance in \([B,n-2B]\).
+
+Reserve \(u=\lceil4W/3\rceil\) pairs of centers and a triple consisting of an
+\(a\) and one position from each outer segment. Both centers remain since
+\(L\ge m+t+1\ge u+2\). The triple meets all residues modulo 3. If its extremes
+are \(l,h'\), taking one per pair and one from the triple covers
+\([h'-2,l+3u+2]\) by matching residues. At least one outer segment survives.
+Any remaining forward step crosses at most two gaps, so the new sorted
+gaps are at most \(2W\). The remaining \(2N-1\) positions supply \(N=n-u-1\).
+The interval width is at least
+\[
+ 3u-2W+4+\sum_{\rm remaining}|y-z'|
+\]
+for their median \(z'\). There are \(H-u-1,L-u\) terms at 0 and 3, and
+\(m+j-2\) others of multiplicity at most \(t\).
+For \(z'=1,2\) the centers contribute at least \(H+2L-3u-2\).
+Charging two per other term overcounts by at most \(4t\) at \(z',z'\pm1\).
+This gives width at least \(3n+m-4t-2W-2\ge2n-1\).
+For \(z'=0,3\) the centers give at least \(3(L-u)-3\) and the loss on the
+others is at most \(2t\). The width is at least
+\(2n+3m+s-2t-2W-3\ge2n-1\).
+Outside \([0,3]\) the extra loss is at most \(2t\), offset by the center
+gain \(H+L-2u-1\ge n/3+s-3\ge2t\).
+These inequalities follow from \(s\ge t+1,\ t\le(n+3)/8\), the bounds on
+\(m,W\), and \(n\ge16\). Two consecutive multiples give actual sums differing
+by \(nD/3\ne0\), a contradiction.
+
+\subsection{Two segments}
+The outer segment \(E'\) has size \(c\ge3\). Its coordinates \(x\) and center
+coordinates \(y\) satisfy \(B\le x-y\le n-B\).
+Reserve \(u=B-2\) pairs, leaving center list \(T_0\) with maximum multiplicity
+\(H-u\), length at least \(n+s-2u\ge5\).
+For \(h'=|c-2k|\le5\), \(0\le k\le c\), take \(k\) outer positions and
+\(\ell=n-u-k\) from \(T_0\). Feasibility follows from
+\(2\ell-|T_0|=c-2k\). The resulting interval \(I_k\) has left endpoint
+\(P_k=\min\Sigma_\ell(T_0)+\min\Sigma_k(E')\) in integer coordinates and width
+\[
+ \operatorname{diam} I_k=u+W(T_0,\ell)+W(E',k)
+ \ \ge\ n+m-t-2h'. \tag{11}
+\]
+For \(k=\lfloor c/2\rfloor\) and its successor the widths are at least \(n\).
+The difference \(P_{k+1}-P_k=x_{k+1}-y_\ell\) lies in \([B,n-B]\).
+The first multiples of \(n\) therefore differ by 0 or \(n\).
+Exceptionality forces \(u_1=0\) or \(-\bar D\). In the latter case shift
+the outer coordinates by \(-n\). All lifts now agree with \(a+\xi D\).
+Each step of the left endpoints has the same sign and absolute value in
+\([B,n-B]\).
+
+For \(c\ge4\) take five consecutive values centered at \(\lfloor c/2\rfloor\).
+Here \(h'\le5\). The improved median estimate replaces each \(h'\) by
+\(\max(0,h'-1)\) in (11), giving width at least \(n-4\).
+The intervals meet or touch at consecutive integers, and total width is
+at least \(4B+n-4\ge2n-1\).
+For \(c=3\) use all four choices. The center list has \(d_0=m+j-3\)
+noncentral terms. For any integer \(z'\), the sum of
+\(\min(2,|y-z'|)\) is at least \(L-u+2d_0-t\) if \(z'=0,1\).
+Otherwise it is at least \(H+2L-3u+2d_0-4t\), no smaller since \(H+L-2u\ge3t\).
+Deleting \(h'\le3\) middle positions loses at most \(2h'\).
+Thus each width is at least \(n+2m+j-t-12\ge n+3m-t-12\).
+The four intervals connect and have total width at least \(2n-1\), since
+\(3B+3m-t\ge n+11\). For odd \(n\ge15\) the left side exceeds
+\(n+(3n+39)/8\). For even \(n\ge12\) use \(B\ge n/4+1\).
+In both cases we have two consecutive multiples, a contradiction.
+This completes the exclusion of \(q=2\).
+
+\section{Short relations among at least three heavy values}
+\label{sec:three}
+We first treat odd composite \(n\ge253\). Thus \(t\ge32\).
+For clarity let \(l\) be the length at which we have injectivity for sums of
+heavy terms, initially \(l=t\). Later \(l=t+1\) in certain ranges.
+Each heavy value has at least \(l\) copies, and the projected order of any
+difference of two such values exceeds \(l\).
+
+\subsection{A triangle of sums}
+Suppose \(l\ge14,\ n\le8l+4<\binom{l+2}{2}\).
+For three distinct heavy values \(a,b,c\), after reordering there are coprime
+positive \(u,v\) such that
+\[
+ ua+vc=Mb,\qquad u+v=M\le l,\qquad M(2l+3-M)/2\le n. \tag{12}
+\]
+Indeed, follow \cite[Lemma 4.4]{Lin} and use \(lc+i(a-c)+j(b-c)\) for
+\(i,j\ge0,\ i+j\le l\). Two projected sums agree and hence agree in \(G\).
+A difference vector \((r,s)\) belongs to the hexagon
+\(\max(|r|,|s|,|r+s|)\le l\). Two independent collision vectors would have
+nonzero determinant of absolute value at most \(l^2\), by checking the six
+vertices in each argument. That determinant would annihilate \(a-c\).
+For any \(X\in G\) with projected order \(R\), \(\ord_G(X)\ge R^2\).
+In fact for \(p^e\Vert n,\ p^f\Vert R,\ f>0\) the corresponding order in
+\(G\) has \(p\)-part \(p^{e+f}\). Thus independent collisions are impossible.
+
+To make a collision primitive, write \(g=\gcd(r,s)\) and
+\(Z=(r/g)(a-c)+(s/g)(b-c)\). If \(Z\ne0\), its order \(k\) divides \(g\).
+For a prime \(p\mid k\), \((k/p)Z\) has prime order and projects to zero.
+The rescaled difference vector is integral and still in the hexagon.
+It is realized by taking positive and negative parts of the three coefficients
+and padding with the same value. Injectivity gives \((k/p)Z=0\), impossible.
+No primitive coefficient among the three can vanish, or two values agree.
+This gives the first part of (12). Each lattice chain along this primitive
+direction gives one sum, distinct from all other chains. Subtract the points
+having a predecessor to obtain
+\(\binom{l+2}{2}-\binom{l-M+2}{2}=M(2l+3-M)/2\).
+At \(M=13\) this is \(13l-65>8l+4\). At \(M=9\) it is \(9l-27>8l+4\)
+for \(l\ge32\). Hence \(M\le8\) in our initial range.
+
+\subsection{One progression for all heavy terms}
+We claim the heavy values lie in
+\[
+ A_0+[0,d]\Delta\subset G,\qquad 2\le d\le8, \tag{13}
+\]
+with both endpoints present and the occupied integer coordinates of gcd one.
+Choose anchors \(a,b\) and \(X=b-a\). By (12) write
+\(d_y(y-a)=p_y X\), \(1\le d_y\le8,\ |p_y|\le8\) in reduced form.
+The rational coordinates of \(a,b\) are 0 and 1.
+Uniqueness follows since cross multiplication gives a coefficient of absolute
+value at most \(128<\ord_G(X)\). Equal fractions for distinct points would
+make their difference have order at most 8, impossible.
+
+Every three-point relation including the origin \(a\) holds also for the
+rational coordinates. Clearing the two denominators gives a coefficient of
+\(X\) of absolute value at most \(2\cdot8^3\le l^2\), hence zero.
+Take the points \(A_0,C\) of least and greatest rational coordinate. If
+\(A_0\ne a\), change anchors to \(A_0,a\) first. The new coordinates are the
+corresponding rational affine transform by compatibility on each triple
+\(A_0,a,y\). Now use \(A_0,C\), applying the same argument with origin
+\(A_0\). Thus with \(X=C-A_0\) we have \(r_y=p_y/d_y\in[0,1]\).
+
+\step{Compressing denominators.} Put \(g=\gcd(X,n)\le7\).
+If \(g\in\{5,7\}\), any non-anchor denominator coprime to \(g\) would make the
+three points congruent modulo \(g\). By (12) they give at least \(2l+1>n/g\)
+distinct projections in a single class, impossible.
+All internal denominators are therefore \(g\).
+Otherwise \(g\le3\) for odd \(n\), so \(\ord_G(X)\ge(n/3)^2>64l\).
+If the least common multiple exceeds 8, stop adding denominators when it
+first does so, at \(d'\le64\). The fractions used generate a subgroup of
+order \(d'\) modulo 1. Adding one generator or staying fixed increases
+the reachable set by at least one at each step until full. Obtain nine
+distinct fractional parts using at most \(i\) terms for the \(i\)-th,
+\(0\le i\le8\). Pad with endpoints to length \(l\) in all ways. This gives
+at least \(9l-27\) distinct rational sums. Equality in \(G\) would, after
+multiplication by \(d'\), make a nonzero integer of absolute value at most
+\(64l\) annihilate \(X\). This contradicts injectivity and \(9l-27>n\).
+Write \(d\le8\) for the full least common multiple.
+
+\step{Eliminating torsion.} Put \(k_y=dr_y\). In \(\Z\oplus G\) form the
+subgroup \(F\) generated by \((k_y,y-A_0)\), and \(K=F/\langle(d,X)\rangle\).
+Since \(d(y-A_0)=k_yX\), \(K\) is killed by \(d\). If \(|K|\ge9\) the same
+growth argument gives nine classes. If two padded sums agree in \(G\),
+multiplication by \(d\) shows that their integer coordinates agree since
+\(dl<\ord_G(X)\). This forces equal classes. Within one class the endpoint
+choices give distinct sums as well. The same count is impossible.
+Thus \(|K|\le8\). Projection \(K\to\Z/d\Z\) is onto by minimality of \(d\).
+A nontrivial kernel would contain a prime-order element represented by a
+positive sum of at most seven generators, by the growth argument. For \(j\)
+terms of coordinate sum \(id,\ 0\le i\le j\), subtract \(i(d,X)\).
+The result \((0,Z)\) has the same order in \(F\) as its class has in \(K\),
+so \(\bar Z=0\). Compare the \(j\) terms with \(i\) copies of \(C\) and
+\(j-i\) of \(A_0\). Injectivity forces \(Z=0\). Thus \(F\to\Z\) is an
+isomorphism. The preimage \((1,\Delta)\) gives (13).
+
+\subsection{The common difference for odd composites}
+Let \(\mathcal D\subset[0,d]\) denote the occupied heavy coordinates.
+If \(e=\gcd(\Delta,n)>1\), put \(R=n/e\). Repeated addition of
+\(\mathcal D\bmod d\) reaches all residues within \(d-1\) steps by growth.
+Complete to \(t\) terms with the two endpoints, obtaining at least
+\(d(t-d+2)\) integer sums. They are distinct in \(G\) as
+\(\ord_G(\Delta)\ge\ord_G(d\Delta)>t^2\ge dt\).
+Hence \(d(t-d+2)\le R\le n/3\), forcing \(d=2\), as \(3(t-1)>n/3\).
+Every sum in \([0,2t]\) occurs and \(2t>n/5\), so \(e=3\).
+
+Write \(a,b,c\) for the values of coordinates \(0,1,2\), with counts
+\(A_0',A_1',A_2'\), reflecting so \(A_0'\ge A_2'\). Put
+\(P=A_0'+A_1'+A_2'\ge n+2t+1\), \(w=\min(A_2',\lfloor R/2\rfloor)\),
+\(v=R-w\). Compare
+\[
+ a^v,\qquad c^wb^{R-2w}.
+\]
+They differ in sum by \(R\Delta\ne0\), with equal projection.
+Here \(A_0'+A_2'\ge m+2t+1>n/2\), so \(A_0'\ge v\), and
+\(R-2w\le\max(1,R-2t-2)\le t+1\le A_1'\).
+Also \(t+1\le\lfloor R/2\rfloor\), so \(v\le R-t-1\le5n/24\).
+
+If \(A_1'\le n-R+1\), after deletion both endpoints have at most
+\(n-2v+1\) copies by \(m\ge v\) and either \(A_2'=w\) or \(w\ge v-1\).
+The middle has \(A_1'-2v+R\le n-2v+1\).
+The odd balanced argument with \(v\le n/3\) gives a common class modulo
+\(f\) if completion fails. For \(f\ge5\) use
+\(f+2n/f-2\le\max(3+2n/5,n/3+4)<n-2v\).
+For \(f=3\) the three heavy residues coincide modulo 3 and \(P-2v>1\)
+remain, so restoring all deletions gives at most one term outside that class.
+Both cases contradict concentration.
+
+If \(A_1'>n-R+1\), use \(b\) as center and \(m'=n-A_1'<R-1\).
+If \(A_0'<R\), then \(A_2'\ge m+2t+1-A_0'>n/6\). Take
+\(\lceil m'/2\rceil\) of each endpoint and fill with \(b\), giving \(nb\),
+impossible. Otherwise remove \(R\) each of \(a,b\), remove all remaining
+\(b\)'s and subtract \(b\) from the rest. There are \(2R+m'\) terms.
+A zero block of length in \([m',2R]\) yields a common completion of the two
+deleted blocks. If none exists, the short-block argument of Section~\ref{sec:two}
+gives at least \(R+2\) equal generators, impossible since the endpoint
+differences are nongenerators and the other multiplicities are at most \(t\).
+Thus \(\Delta\) is a unit.
+
+\section{Intervals from reserved pairs}
+\label{sec:res}
+\subsection{Span at least three}
+Take \(3\le d\le8,\ t\ge32\). Reserve \(u=t-1\) pairs. In the first
+\(d-1\) pairs match an interior coordinate with its farther endpoint.
+Each difference modulo \(d\) is an interior coordinate up to sign, and these
+possible differences generate \(C_d\). Choose a pair increasing the number
+of reachable residues until full, then fill arbitrarily. Let \(l_0,h_0\) be
+the minimum and maximum sums from choosing one per such pair. Use
+\(u-d+1\) further pairs \((0,d)\). Choosing one position from each pair gives
+the interval
+\[
+ J=[h_0-d+1,\ l_0+d(u-d+1)+d-1],\qquad
+ w=\operatorname{diam}J\ge d(u-d+1)+2(d-1)-(d-1)^2.
+\]
+Indeed, first match the residue modulo \(d\), then the difference is a
+multiple of \(d\) strictly between \(-d\) and \(d(u-d+1)+d\).
+Thus \(w\ge3t-9\) and \(3w>n\). No heavy class loses more than \(u\)
+positions. For two remaining positions whose projected difference is
+\(g\bar\Delta,\ 1\le g\le w\), fill each with a selection from the pairs,
+the two coordinate sums differing by \(g\) in the requisite direction.
+By injectivity at \(u+1=t\), the actual difference is \(g\Delta\).
+As in (10) there are one or two gaps larger than \(w\), and every segment
+has a common lift correction. All heavy coordinates lie in one segment.
+
+\step{A single lift.} Put \(N=n-u\). If all lifts are \(A_0+x\Delta\) and
+the remaining list has gaps at most \(w+1\), the extreme sums of \(N\)
+terms plus \(J\) delimit an interval \(I\) of width at least
+\(w+2N-(n-m)>n\). Later the same argument will apply if the interval
+between these extremes is filled by taking a union. There must be just one
+multiple \(jn\) in \(I\), and \(\bar A_0+j\bar\Delta=0\). The list has at
+least \(n+2t+1-2u>N\) heavy terms. Consequently \(\min I\le nd\) and
+\(\max I\ge0\). Hence \(0<j<d,\ j\notin\mathcal D\), as heavy residues
+are nonzero. Coordinate \(j\) occurs at most once, so at least \(N\)
+positions are strictly on one side of it.
+
+On the upper side put \(z'=j+1,\ e=d\), and on the lower side put
+\(z'=j-1,\ e=0\). The losses \(L_0=\min J,\ L_d=ud-\max J\) are at most
+\((d-1)^2\). If at least \(b\) of the \(N\) terms on that side go beyond
+\(z'\), it suffices that \(b+u|z'-e|\ge L_e\). This makes the nearest
+additional multiple \(nz'\) lie in the interval. For an endpoint we have
+\(b\ge m-u+(u-d+1)=m-d+1>(d-1)^2\). Elsewhere \(b\ge m-u\) and
+the extra margin is at least \(u\), also enough. This proves impossibility.
+
+\step{A second segment.} Let \(c\) be its size. All \(0\le k\le c\) are
+feasible, taking \(N-k\) from the center. Indeed \(c\le n-2t-1\), and
+more than \(N\) heavy positions remain. For \(h'=|c-2k|\le4\), (11)'s
+median argument gives width at least
+\(w+2N-2h'-(n-m)-t\ge n+m-15>n\).
+The central choice \(\lfloor c/2\rfloor\) and its successor determine the
+correction as 0 or \(-n\Delta\) by comparing first multiples of \(n\).
+Shift the outer coordinates by \(-n\) in the latter case. The left endpoints
+now move monotonically by absolute steps in \([w+1,n-w-1]\).
+For \(c\ge3\), take the four choices from \(\lfloor c/2\rfloor-1\) through
+\(\lfloor c/2\rfloor+2\). They connect with total width at least
+\(n+3(w+1)>2n\). For \(c=1,2\), take all choices. Their connected union
+has the two unrestricted extremes, so the single-lift argument applies.
+
+\subsection{Three consecutive heavy coordinates}
+For \(d=2\), coordinates \(0,1,2\) all occur. Use
+\[
+ (u,w)=
+ \begin{cases}
+ (t,2t-1)& n=8t-3,\ 8t-1,\\
+ (t+1,2t)& n=8t+1,\ 8t+3 .
+ \end{cases}
+\]
+In the first row \(m\ge2t+2\), in the second \(m\ge2t+3\).
+We have \(2(u+1)\le m+1,\ 2(u+1)\le n/3-1\), so (6) applies.
+Reserve \(t-1\) pairs \((0,2)\) and one \((0,1)\), with one additional
+\((1,2)\) in the second row. Their sums fill \(J\) of width \(w\).
+Each class loses at most \(t\) copies. The same comparison at length \(u+1\)
+gives local lifts for distances up to \(w\).
+There are at most three segments since \(4(w+1)>n\).
+
+Let \(N=n-u\), and let the two outer segments have lengths \(c_1,c_2\)
+(possibly zero). Every choice of \(k_i\in[0,c_i]\) is feasible with
+\(N-k_1-k_2\) from the center, since \(c_1+c_2\le n-2t-1\) and
+\(n+2t+1-2u>N\). Put \(h_i=|c_i-2k_i|\) and
+\(h_0=|c_1+c_2-2k_1-2k_2|\). The resulting interval satisfies
+\[
+ \operatorname{diam}I(k_1,k_2)
+ \ge w+2N-(n-m)-2t-h_0-h_1-h_2
+ \ge n+1-h_0-h_1-h_2. \tag{14}
+\]
+We used \(w-2u+m-2t\ge1\). Each positive \(h_i\) can be reduced by one
+in the deduction by the deleted-median observation, including \(i=0\).
+
+If both outer lengths are at most five, take \(k_1=k_2=0\).
+The center and \(J\) alone give width at least
+\(w+2N-2(c_1+c_2)-(n-m)\ge n+m-22>n\).
+There are more than \(N\) heavy positions in \([0,2]\). The left endpoint
+is at most \(2n\), the right at least zero, so the interval meets
+\(\{0,n,2n\}\), impossible.
+Otherwise label a longer segment 1 and fix \(k_2=\lfloor c_2/2\rfloor\).
+Take \(k_1=\lfloor c_1/2\rfloor\) and its successor. The improved (14)
+gives width at least \(n-1\) both times. Comparing first multiples fixes the
+first correction while the second cancels. Shift the first segment if
+necessary. Keep \(k_2\) fixed and use six successive \(k_1\)'s starting at
+\(\lfloor c_1/2\rfloor-2\). Then \(h_1\le6,h_2\le1,h_0\le7\).
+Widths are at least \(n-13\), with absolute endpoint steps between \(w+1\)
+and \(n-w-1\). They connect with width at least \(n-13+5(w+1)>2n-1\).
+Two consecutive multiples give lifts differing by \(n\Delta\), since the
+second outer count remains fixed. This completes the large odd case.
+
+\section{Intermediate odd moduli and the corrected change of anchors}
+\label{sec:medium}
+For \(117\le n\le252\) odd and composite take \(T=t+1\), keeping \(t\)
+in (7). We have \(2T\le m+1,\ 2T\le n/3-1\). Use length \(l=T\)
+on heavy terms. For \(173\le n\le252\), \(22\le t\le31\) and
+\(9T-27=9t-18>n\), so (12) implies \(M\le8\).
+
+\step{Correction to the initial draft.} For \(173\le n\le252\) any anchor difference
+\(X\) has \(g=\gcd(X,n)\le7\). If \(g\le5\), \(\ord_G(X)\ge(n/5)^2>1024\).
+For \(g=7\) all non-anchor denominators are 7 by the three-point count
+modulo 7. For differences \(Y,Z\) from the anchor origin write
+\(7Y=rX,\ 7Z=sX\), with \(|r|,|s|\le8\), allowing numerator 7 for the
+unit-coordinate anchor. For a relation \(\alpha Y+\beta Z=0\) from (12),
+multiply the relation once by 7. Then
+\[
+ (\alpha r+\beta s)X=0,\qquad
+ |\alpha r+\beta s|\le128<T^2<\ord_G(X).
+\]
+Thus the integer coefficient vanishes and rational compatibility follows.
+This works for either choice of anchors. The claim in the initial draft that
+\(49\nmid n\) forces this order to be prime to 7 was incorrect. For example,
+\(n=175,\ X=7\) gives order 4375. The argument above needs no cancellation
+of 7 in \(G\). For compression use \((n/3)^2>64T\) when \(g\le3\)
+and the common denominator argument for \(g=5,7\). The nine-class counts
+with \(l=T\) give (13).
+
+\step{The range \(117\le n\le171\).} Here \(T\ge16\) and
+\(\binom{T+2}{2}>n\). We give a span bound that will also cover the
+intermediate even range. Suppose \(9\le M\le T\). By (12) write the
+triple as \(A_0,A_0+x\delta,A_0+M\delta\), \(0<x<M,\ \gcd(x,M)=1\).
+Indeed if the differences \(Y,X\) satisfy \(MY=xX\), take
+\(\delta=jY+kX\) with \(jx+kM=1\).
+We have \(\ord_G(M\delta)>T^2>n\), so \(n\delta\ne0\).
+Choose \(b_0\in[0,M-1]\) with \(b_0x\equiv n\bmod M\).
+For \(b=b_0\) or \(b_0-M\) put \(a=(n-bx)/M\).
+Choose the option minimizing \(b_0(1-x/M)\) versus \((M-b_0)x/M\).
+The positive mass of \((a,b,-a-b)\) is
+\[
+ \max(|a|,|b|,|a+b|)
+ \le\max\{M-1,n/M+x(M-x)/M\}
+ \le\max\{M-1,n/M+M/4\}<T+1.
+\]
+For the last step use convexity at \(M=9,T\) and \(n\le8T+4\).
+The margins multiplied by \(36,4T\) are at least \(4T-61,3T^2-28T-16\).
+The two parts give equal-length sums of at most \(T\) terms with difference
+\(n\delta\), contradicting injectivity. Thus \(M\le8\).
+
+For \(g\le3\) we have \((n/3)^2>\max(1024,64T)\). For \(g=5,7\)
+use the single common denominator \(g\) as above. If \(d'>8\) or
+\(|K|>8\) in the compression or torsion argument, the generating set contains
+at least two distinct nonzero elements, since each generator has order at
+most 8. The nine classes now require at most \(0,1,1,2,3,4,5,6,7\)
+terms respectively, giving \(9T-20=9t-11>n\) sums. This gives (13).
+In both odd ranges the proof excluding nonunit differences uses the original
+\(t\), since \(3(t-1)>n/3,\ 2t>n/5\). The case \(d=2\) also carries over,
+as \(2(t+2)\le n/3-1,\ 10t>n+12,\ m>22\).
+
+\subsection{Reserves and endpoint bounds in the intermediate ranges}
+For \(173\le n\le252\) odd, use \(u=t\) pairs when \(d\ge3\).
+The first \(d-1\) are as in Section~\ref{sec:res}, the others \((0,d)\).
+Now \(w\ge3t-6\), so \(3w>n\).
+Two-segment widths for \(|c-2k|\le4\) are at least \(n+m-14>n\).
+A single lift leaves at least \(n+1>N=n-t\) heavy positions.
+The endpoint surplus \(m-d+1\) and the interior surplus \(m\) suffice
+for \(d\le7\), since each loss is at most 36. For \(d=8\) reflect if needed
+to obtain an interior \(x=1\) or 3. Use four \((0,x)\) and three \((x,8)\).
+Their changes give \(-3x,\ldots,4x\) in steps of \(x\) modulo 8.
+Then \(l_0=3x,\ h_0=4x+24\). The two losses are at most 29 and 46.
+Interior comparisons use \(m\ge46\). For an endpoint at least \(b=m-7\)
+terms go beyond it and the next coordinate is nonheavy. Thus the surplus
+is at least \(2b-t\ge3t-10\ge56\).
+
+For \(117\le n\le171\) odd use \(t\) pairs, starting with the following
+\(d-1\) pairs and completing with \((0,d)\). Reflections are allowed.
+An exponent denotes a number of pairs.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+\(d\)&Available coordinates&Initial pairs\\\midrule
+3&Assume 1 present&\((0,1)^2\)\\
+4,5,6&Any&\((0,x)\) increasing coverage modulo \(d\) until full, then arbitrary interior choices\\
+7&Both 1 and 6 present&\((0,1)^3,(6,7)^3\)\\
+7&Otherwise take \(x\le3\) interior&\((0,x)^3,(x,7)^3\)\\
+8&Both 1 and 7 present&\((0,1)^3,(7,8)^4\)\\
+8&Only 1 of the two after reflection&\((0,1)^2,(1,8)^5\)\\
+8&Neither, assume 3 present&\((0,3)^3,(3,8)^4\)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The gcd condition ensures the last choice. Each row reaches every residue,
+and the interval \(J\) above has losses \(L_0=h_0-d+1,\ L_d=(d-1)^2-l_0\).
+Here \(w\ge3t-4,\ 3(w+1)>n\). Two-segment widths for \(|c-2k|\le4\)
+are at least \(n+m-12>n\). Thus the same four intervals suffice for \(c\ge3\),
+and for \(c\le2\) we use the unrestricted extremes.
+
+For a unique multiple \(jn\), \(0<j<d,\ j\notin\mathcal D\), use
+\((z',e)=(j-1,0)\) or \((j+1,d)\). If the reserve uses \(C_{z'}\) copies,
+put \(b=m-t+C_{z'}\) for \(z'\in\mathcal D\) and \(b=N-t\) otherwise.
+As at least \(b\) entries go beyond \(z'\), and for \(z'=e\) the next
+coordinate is nonheavy, it suffices that
+\[
+ b+t|z'-e|+\mathbf1_{z'=e}\max(0,b-t)\ge L_e. \tag{15}
+\]
+The script \file{sun_parity_reserve_audit.py} tests all 234 supports for
+each of 19 odd composite moduli in this range. It constructs the pair sums,
+checks \(J\), and tests 26,106 directions with \(m=\lfloor(n+7)/4\rfloor+1\).
+The minimum margin is 1. The corresponding ranges for primes and even
+moduli are recorded below.
+
+\section{Even moduli at least 126}
+\label{sec:even}
+\subsection{The range \(n=2h\ge254\)}
+Here \(t\ge32,\ 8t-2\le n\le8t+4\). The triangle and the two changes
+of anchors use length \(t\). For \(g=\gcd(X,n)\le6\) we have
+\(\ord_G(X)\ge(n/6)^2>56t\), since
+\((8t-2)^2-36\cdot56t=64t(t-32)+4>0\).
+The first least common multiple above 8 is at most 56, since it comes
+from two distinct integers at most 8. For \(g=7\) use the common denominator
+argument. Thus (13) holds.
+
+\step{Prescribed deletions.} To compare two \(v\)-term selections it suffices
+to delete their positions, padding to \(2v\), leaving both parities,
+maximum multiplicity at most \(n-2v\), and \(n-2v\ge2n/3+1\).
+Indeed the balanced partition with \(b_0=h-v\) excludes index 2 by parity,
+and for \(3\le f\le h\) use
+\(f+2n/f-2\le\max(1+2n/3,n/2+2)\le n-2v\).
+
+\step{Excluding \(e=\gcd(\Delta,n)\ge3\).} The bound
+\(d(t-d+2)\le R=n/e\) gives \(d=2\), and the interval \([0,2t]\)
+gives \(R\ge2t+1\). Thus \(e=3,4\). Use the counts \(A_i'\) as above.
+For \(e=4\) we must have \(n=8t+4,\ R=2t+1\). Compare \(a^{t+1}\) and
+\(c^tb\). The other parity is untouched, the heavy parity survives, and
+\(m\ge2t+3\). The prescribed completion contradicts \(R\Delta\ne0\).
+
+For \(e=3\), use \(w=\min(A_2',R/2),\ v=R-w\), and compare
+\(a^v,c^wb^{R-2w}\). We have \(v\le R-t-1\le5n/24,\ v\le A_0'\),
+\(R-2w\le R-2t-2<t+1\).
+If \(A_1'>n-R\), the change to center \(b\) used for odd moduli works
+with \(m'=n-A_1'<R\). Either both endpoints supply
+\(\lceil m'/2\rceil\) terms, or \(A_0'\ge R\) since \(m+2t+1>n/2\).
+The same short-block argument gives a contradiction.
+Otherwise after the comparison deletions every multiplicity is at most
+\(n-2v\). For the endpoints use \(m\ge v\) and \(w=R/2\) or \(A_2'=w\).
+For the middle use \(A_1'-2v+R\le n-2v\). The middle survives and the
+endpoints retain at least \(m+2t+1-R>0\) terms together. Since \(\Delta\)
+is odd, both parities remain. Now \(n-2v\ge7n/12>n/2+2\) suffices for the
+balanced partition inequalities. At \(f\ge4\) use \(f+2n/f-2\le n/2+2\).
+At \(f=3\) all three heavy classes coincide modulo 3, with more than one
+term left. Restoring the deleted terms gives concentration. Hence the
+comparison is valid, again impossible.
+
+\step{Local lifts when \(e=1,2\).} For \(d\ge3\) use \(u=t-1\) pairs and
+\(w\ge3t-9>n/3\) as in Section~\ref{sec:res}. For \(d=2\) use its two
+consecutive-coordinate reserves with \((u,w)=(t,2t-1)\) for \(n=8t-2,8t\)
+and \((t+1,2t)\) for \(n=8t+2,8t+4\). Delete all \(2u\) reserved
+positions and the two being compared. Each heavy class loses at least
+one term in the first case and two in the second. The respective bounds
+\(m\ge2t+2,\ 2t+3\) give remaining multiplicity at most \(n-2(u+1)\).
+For \(e=2\) all heavy terms have one parity, with at least \(n+2t+1\) terms,
+and the other parity loses at most two of at least \(2t+2\) positions.
+For \(e=1\), the parity of the endpoints retains at least
+\(m+2t+1-2u-2\ge m-3\) terms, the middle parity at least \(2t+2-4>0\).
+Prescribed completion with \(v=u+1\) applies.
+
+If \(e=1\) the previous interval arguments work. For \(d=2\) we have
+\(4(w+1)\ge n\), and equality still forbids four large gaps since the center
+contains \(0,1,2\). Also \(w-2u+m-2t\ge1,\ m>22,\ 5(w+1)>n+12\).
+For \(e=2\) use two circles of circumference \(h\). Each has a gap at least
+\(w+1\), since otherwise \(h\Delta=0\). Two such gaps would require equality
+in \(2(w+1)\ge h\) and only two support points. The heavy circle has at
+least three, and the other has at least \(2t+2\) terms of multiplicity
+at most \(t\). Thus each has one gap. Choose an even count within one of
+half the other circle's size. Using the reserve on the heavy circle gives width
+at least \(n+w-2u+m-t-4\ge n\). As before, the two solutions separated
+by \(h\) give unequal lifts.
+
+\subsection{The range \(126\le n\le252\)}
+Here \(T=t+1,\ 2T\le\min(m,n/3-1)\) and \(3T<h<4T\).
+Projection is injective on \(T\)-term sums of heavy terms. Indeed, if the
+two selections use a common value, arrange a shared position and cancel,
+reducing to \(t\). Otherwise delete both. If both parities survive, prescribed
+completion applies. If one disappears, all \(2T\) deletions exhaust that
+parity, by the lower bound \(2t+2\). The two disjoint supports must then
+be two heavy classes of exactly \(T\) terms each. The projected order of
+their difference divides \(T\) and exceeds \(t\), so equals \(T\).
+Their equal parity implies \(T\mid h\), impossible.
+
+Use (12) at \(T\), the span argument in Section~\ref{sec:medium} and
+\(9T-20>n\). For \(g\le4\), \(\ord_G(X)\ge(n/g)^2\ge1024\) since
+\(n/g\) is integral. Equality needs only \(n=128,g=4\).
+The bound \(2\cdot8^3\) on the coefficient after clearing two denominators
+is strict, since equality in both terms would violate reducedness.
+Also \((n/4)^2>56T\). The cases \(g=5,7\) use one common denominator.
+If \(g=6\), a denominator coprime to 6 would force at least \(2T+1>n/6\)
+distinct sums in a single class modulo 6. A denominator 4 or 8 forces
+congruence modulo 3 and span at least four, giving \(4T-2>n/3\) sums
+by (12). Thus only \(2,3,6\) occur. Clearing a single denominator 6 gives
+a coefficient of absolute value at most \(2\cdot8^2\cdot3=384<(n/6)^2\).
+This proves compatibility and the denominator bound, hence (13).
+
+The cases \(e\ge3\) and \(d=2\) work as above using \(3(t-1)>n/3\),
+\(m>22\) and the prescribed completion bounds. For \(d\ge3\) take \(t\)
+pairs from the table in Section~\ref{sec:medium}. If deleting the reserve
+and the two compared positions removes a parity, all \(2T\) positions are
+of that parity and include two heavy classes. Hence they are all heavy,
+and heavy injectivity suffices. Otherwise use prescribed completion.
+For \(e=1\) apply (15), and for \(e=2\) use the two circles with
+\(w\ge3t-4\). The 64 even moduli give 14,976 support cases and 87,936
+directions with minimum margin 4.
+
+\section{The finite ranges and permitted comparisons}
+\label{sec:finite}
+Set \(m_0=\lfloor(n+7)/4\rfloor+1,\ H_*=n-m_0,\ T=t+1\).
+For odd composites \(25\le n\le115\), (6) holds at \(T\) by substitution.
+For even \(10\le n=2h\le124\), the balanced partition at \(T\) works
+whenever both parities survive, subject to the exceptions handled below.
+Indeed \(2T\le m\), and for each \(2\le f<n,\ f\mid n\),
+\[
+ n-2T>f-2,\qquad f+n/f<n-2T+3,\qquad n-T-n/f>f-2 .
+\]
+A common class with at most \(f-2\) outside violates concentration for
+\(f\ge3\) if \(f+2n/f-2\le n-2T\). For \(n=10,14,\ f=h\), the class
+contains at most \(2H_*<2(n-T)-f+2\) terms. The only remaining cases are
+\(n=6T,\ T=2,3,4,5,\ f=3\). These numerical conditions are checked for
+each modulus by the certificate checker.
+
+\subsection{Four-block completions}
+For \(n=3b=15,21\), \(2T=b+1\) and the balanced truncation is \(b\), with
+\(H_*\le2b\). The possible nontrivial indices are 3 and \(b\).
+Since the truncation exceeds the index minus two, there is one common
+main class. Index \(b\) gives concentration by \(b+6\le n-2T+2\).
+At index 3 there are \(5b-2\) or more positions of \(S\) in a class modulo 3.
+Take \(5b-2\) and write them as \(\varepsilon+3x_i\), \(0\le\varepsilon<3\).
+The \(r=b-2\) term sums of \(x_i\) cover \(C_b\). Otherwise \(b\) prime
+gives a truncated count at most \(r+b-2\). But three classes reaching
+\(r\) give \(3r\), and otherwise we have at least \(5b-2-2(H_*-r)\).
+Both are larger for \((b,H_*)=(5,9),(7,13)\).
+
+For \(n=6T\) at index 3, set \(b=2T\). We have at least \(5b-1\)
+positions in the class. Use exactly that many and \(r=b-1\).
+If coverage fails at stabilizer index \(d\mid b,\ d\ge2\), the truncated
+count is at most \(r+d-2\). For \(d=b\) the lower bounds are \(3r\) or
+\(5b-1-2(H_*-r)\), both larger. For \(d<b\), \(d\le b/2\).
+Two saturated classes suffice, and for one, concentration modulo \(3d\)
+bounds its count by \(3b+2b/d-1\), leaving at least \(2b-2b/d\ge b\)
+outside. Zero saturated classes also contradict the bound.
+
+In both cases remove \(r\) terms whose \(x\)-sum equals the total modulo \(b\).
+The other \(4b\) split by EGZ into four \(b\)-term zero blocks modulo \(b\).
+Any three original block sums add to zero in \(G\), so all four are equal
+to some \(\beta\) with \(3\beta=0\), hence \(nb\mid\beta\).
+Since \(\bar\beta=b\varepsilon\), we get \(\varepsilon=0\).
+Keep two blocks avoiding \(z\). From the original class in \(A\) at least
+\(3b-3\ge2b-1\) positions remain after those two blocks. Induction at \(b\)
+gives \(b\) or \(b+1\) terms of original sum \(nk\), \(b\nmid k\).
+Adding the kept blocks contradicts badness.
+
+\subsection{Deleting a whole parity}
+As in the intermediate even range, a failure of heavy \(T\)-term injectivity
+requires \(T\mid h\), which here occurs only for \(n=6T\).
+One parity consists of \(a^Tb^T\), with \(D=b-a,\ \gcd(D,n)=6\).
+The other has \(10T\) terms. If distinct residues \(x,y\) there coincide
+modulo 6, take \(1\le j<T\) with \(\bar x-\bar y=j\bar D\).
+Compare \(xa^j,yb^j\), and also \(xb^{T-j},ya^{T-j}\).
+Both lengths are at most \(T\) and both parities survive the corresponding
+deletions. Thus \(x-y=jD=-(T-j)D\) in \(G\), contradicting \(TD\ne0\).
+There are exactly three residues in the larger parity, since \(2H_*<10T\).
+
+Subtract \(a\) and multiply by a unit of \(G\) to make \(a=0,\ \bar b=6\).
+This preserves equality of the actual sums of any two \(n\)-term selections
+projecting to zero. Denote the other three values by \(U,V,W\) with counts
+\(A\ge B\ge C\). Their residues modulo 6 are \(1,3,5\) in some order.
+For \(2\le T\le5,\ H_*=\lfloor(18T-8)/4\rfloor\le4T\), so \(C\ge2T\)
+and \(B\ge3T\). Seek a common completion of length \(3T\) for \(U^{3T},V^{3T}\).
+If \(C\ge3T\) use \(W^{3T}\). Otherwise \(A+B>7T\) gives \(A\ge3T+2\).
+Put \(L=2T-(T\bmod2),\ K=3T-L\in\{T,T+1\}\).
+Choose \(j\in\{0,1,2\}\) so \(P=3TU+jU+(L-j)W\) is divisible by 3.
+This works since \(U-W\) is a unit modulo 3. Also \(P\) is even.
+Take \(r\equiv-P/6\bmod T\) in \([K-T,T]\), which contains at least \(T\)
+integers. The completion \(U^jW^{L-j}a^{K-r}b^r\) fits the available counts.
+Both sums project to zero since \(3T(U-V)=0\bmod n\).
+Equality in \(G\) would force \(12T\mid U-V\), impossible.
+This proves heavy injectivity. The additional enumeration in
+\file{sun_even_exception.py} is a regression test only.
+
+\subsection{When other terms may be compared}
+One \(T\)-term selection of heavy positions can be compared with another
+using just one nonheavy position. A shared value allows cancellation.
+Otherwise, erasing a parity would require the \(2T\) deleted positions
+to include two different heavy classes of that parity plus one nonheavy
+position. Those classes alone already require \(2T\) positions.
+More generally, if both parities have at least two heavy classes each,
+the only deletion erasing a parity consists entirely of heavy positions,
+so arbitrary \(T\)-term comparisons work. If no outside term is possible,
+heavy injectivity suffices. In other even cases general comparisons use \(t\).
+
+\section{Finite certificates and their verification}
+\label{sec:check}
+The following finite assertions are part of the argument. The checkers use
+Python 3.12 with the standard library and assertions enabled. They are separate
+from the search programs. They rely on the preceding mathematical reductions.
+
+\subsection{The four base moduli}
+For \(n=4,6,8,9\) enumerate multiplicities of the \(n-1\) nonzero input
+residues with sum \(2n-1\) and each below \(n\), using Section 2.
+A witness in \file{sun_base.jsonl.gz} lists a multiplicity vector and
+weighted selections \((a,x_1,\dots,x_s)\) of the occupied classes, ordered
+by increasing residue \(r_j\). The checker verifies each selection fits,
+has length \(n\) or \(n+1\), and has projected sum zero. Choose the first
+\(x_j\) positions of each class. If any row uses a class partially and
+nontrivially, exchanges force all its lifts equal under badness. Even a row
+of weight zero can justify this exchange. Write the lifted terms as
+\(r_j+nu_i\). For each merged variable and each remaining individual
+variable the checker verifies that the sum of its occurrence counts weighted
+by \(a\) vanishes modulo \(n\). But the weighted constant
+\(\sum_{\rm rows}a\sum_j x_jr_j\) does not vanish modulo \(n^2\).
+Badness is therefore impossible.
+
+Unit multiplication preserves the question. The checker
+\file{sun_check_base.py} expands the orbits, verifies disjointness and checks
+the total against
+\(\binom{3n-3}{n-2}-(n-1)\binom{2n-3}{n-2}\)
+by stars and bars, since at most one class can reach \(n\).
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+\(n\)&4&6&8&9\\\midrule
+Witnesses&4&375&10,823&49,140\\
+Multiplicity vectors&6&735&42,252&294,624\\\bottomrule
+\end{tabular}
+\end{center}
+As a separate computation, \file{sun_composite_exact.py} solves the linear
+systems for the lifts prime power by prime power. When a unit coefficient
+is available it eliminates a variable. Otherwise it checks divisibility
+of the constants and divides the system and modulus by that prime.
+For a class never used partially, only the sum of the lift variables matters.
+The witness check above avoids trusting this solver.
+
+\subsection{Coverage of normalized heavy supports}
+For a pair of distinct heavy values subtract the first and multiply by a unit
+of \(G\), obtaining \(0,g\) with \(g\mid n^2,\ n\nmid g\).
+Indeed take the inverse of the divided difference modulo \(n^2/g\) and
+choose nonzero residues at primes missing from that modulus.
+The old values are \(A_0+x\Delta\) in these coordinates, with \(\Delta\)
+a unit. Translation preserves equal-length comparisons, and \(nA_0\)
+must be retained for \(n\)-term sums.
+
+The independent checker \file{sun_check_certificates.py} tries all such \(g\)
+and all further lifts with distinct projections. From zero and \(g\) it
+extends in increasing order of the remaining lifts. Given the current support
+keep for each reachable projection the unique sum in \(G\) and the least
+number of terms needed up to \(T\). Padding by zero is possible since every
+heavy value has at least \(T\) copies. On adjoining \(x\) try \(jx\) with
+each old sum of least length at most \(T-j\). Any conflict of lifts persists
+under extension. Thus every compatible support of size at least three is
+listed, including those admitting further extension. The checker removes
+each recorded support once from this set and requires the set to become empty.
+
+Each record points to a rule and an affine change \(x\mapsto a+zx\) in \(G\).
+The checker tests equality of the resulting support with the recorded one,
+its size and \(\gcd(z,n)\). In rules using nonunit steps only the heavy
+support is parametrized this way. The proofs about other positions then use
+the corresponding cosets. We describe the rules below.
+
+\subsection{Interval rules}
+For an ordinary reserve with unit step and span \(d\le8\), the certificate
+supplies \(u=t\) or \(t+1\) pairs of heavy coordinates, using each coordinate
+at most \(t\) times. The checker computes the sums and verifies an interval
+\(J=[l_0,l_0+w]\) with \(w\ge d,\ 4(w+1)>n\). For odd composite moduli
+it checks (6) at \(u+1\), and for primes only the first inequality.
+For even moduli \(u=t\). If deleting the reserve and the two compared
+positions erases a parity, the two or more heavy classes involved already
+account for the entire erased parity. Thus heavy injectivity suffices.
+With \(B=w+1\), at most three segments remain.
+
+Here is the common rectangle computation, also used for several special
+reserves. Write \(N=n-u\), and \(a\ge b\ge0,\ a+b\le n-2t-1\) for the
+outer lengths. For every \(0\le i\le a,\ 0\le j\le b\) take these counts
+and \(N-i-j\) center terms. All choices fit by \(n+2t+1-2u>N\)
+and \(a+b\le N\). For length \(L\), count \(k\), cap \(H'\), write
+\[
+ D(L,k,H')=\max\{0,2\min(k,L-k)-H'+\mathbf1_{2k\ne L}\}.
+\]
+By the median argument a lower bound on width is
+\[
+ W(i,j)=w+D(a,i,t)+D(b,j,t)+D(2N-a-b,N-i-j,H_*).
+\]
+Use \(H_*-1\) in place of \(H_*\) when every heavy class loses a copy
+and nonheavy counts also respect that cap. The checker tests the central
+point \((\lfloor a/2\rfloor,\lfloor b/2\rfloor)\) and a positive step in
+each available direction for width at least \(n-1\). This determines
+each correction separately by first multiples. Shift each relevant segment
+by \(-n\) if necessary. Both endpoints are monotone along each coordinate
+with the same direction for either endpoint, and the step magnitudes
+lie in \([B,n-B]\). This follows by exchanging one center term for one
+outer term at the respective extreme.
+
+Neighboring grid points of width at least \(n-B-1\) give touching or
+overlapping integer intervals. The checker first tries a six-point row
+as in (14), using the computed lower widths. Otherwise it takes the
+four-neighbor component of the central point with that threshold.
+For span 2 it suffices to reach \((0,0)\). The corresponding interval
+meets \([0,2n]\) by the heavy count, and the component contains a multiple
+of \(n\) from the central point, hence one of \(0,n,2n\), impossible.
+For other spans reaching all four corners gives both unrestricted extremes by
+monotonicity. Otherwise, for each of the two possible relative directions
+one requires two points \((i,j),(k,l)\) of the component whose coordinate
+moves reinforce each other and
+\[
+ B(|i-k|+|j-l|)+\min(W(i,j),W(k,l))\ge2n-1.
+\]
+The endpoint difference can be computed along the full grid, even if the
+path inside the component is not monotone.
+
+With both extremes present the unique multiple argument of
+Section~\ref{sec:res} applies. For each missing \(j\) strictly between
+0 and \(d\), and on each side, bound the nearest possible \(N\) entries
+starting at \(j\pm1\). Fill each coordinate in order up to \(H_*-C_x\)
+for a heavy coordinate used \(C_x\) times in the reserve, and up to \(t\)
+otherwise. This minimizes the distance sum under those capacities.
+Adding the corresponding end of \(J\) must reach or pass \(n(j\pm1)\).
+The checker verifies this inequality for each direction.
+
+\step{Special reserves and steps.}
+For consecutive coordinates \(0,1,2\) the short reserve of \(t-1\)
+pairs \((0,2)\) and one \((0,1)\) has \(w=2t-1\).
+All \(t\)-term heavy sums cover \([0,2t]\), so we can take \(B=w+2\).
+For small even \(n<40,\ t\ge2\) with heavy coordinates
+\(\{0,1,3\}\) or \(\{0,1,2,3\}\), take \((0,1),(1,3)\) and \(t-2\)
+pairs \((0,3)\). Then \(J=[1,3t-2]\), \(w=3t-3\).
+Here \(t\{0,1,3\}\) contains \([0,3t-2]\), by the intervals
+\([3j,3j+t-j]\) for \(0\le j\le t\). Again \(B=w+2\) works.
+In both cases fill a local comparison by two \(t\)-term heavy sums.
+Each side uses at most \(T\) copies of a heavy value. A shared value can
+be cancelled. For disjoint values, erasing a parity would exhaust two
+heavy classes, so the comparison is valid. The largest internal step is
+still at most \(w+1\).
+
+For even \(40\le n\le124\) and three consecutive coordinates with step
+of gcd 1 or 2, use the two reserves of Section~\ref{sec:even}.
+The same multiplicity and parity bounds apply. The checker tests
+\(f+2n/f-2\le n-2(u+1)\) at all proper indices \(f\ge4\).
+For index 3 the coordinates are in three different classes modulo 3.
+Every two retain together at least \(m+2t+1-2u-2>1\) terms,
+excluding a main class with only one outside.
+For step of gcd 2 and coordinates \(\{0,1,3\}\) or \(\{0,1,2,3\}\)
+in this range take two pairs \((0,1)\) and \(t-2\) pairs \((0,3)\)
+for \([0,3t-4]\). The comparison uses the same deletion rule as ordinary
+even reserves. For all gcd 2 rules use two circles, with \(4B\ge n\)
+and at least three distinct coordinates on each circle as above. The even
+outer count differs from half by at most one, so the improved median bound
+gives width at least \(w+2(n-u)-H'-t-2\ge n\), using the verified cap \(H'\).
+
+For step of gcd 3 the rules have coordinates \(0,1,2\).
+Apply the specified comparison \(a^v,c^wb^{R-2w}\) or the change of center
+in the nonunit proof. With \(R=n/3,\ T=t+1\), the checker verifies
+\[
+ 2T\le R,\quad R-2T\le T,\quad 2(m_0+2t+1)>n,\quad 24(R-T)\le5n .
+\]
+For odd \(n\) it also tests \(f+2n/f-2<n-2(R-T)\) for all proper indices
+\(f\ge5\). For even \(n\) it tests \(R-2T<T,\ n-2(R-T)>n/2+2\).
+These ensure the remaining middle class survives in the even comparison
+and the balanced partition bounds apply. Among even moduli below 40 only
+\(n=36\) uses this rule.
+
+\subsection{Multiplicity and position rules}
+Use unit coordinates in \(G\) with heavy set \(D_0\). Let \(U=tD_0\) be the
+sumset with repetitions and put \(F_i=\{v\in D_0+U-U:\bar v=i\}\).
+An outside term \(x\) forces every element in \(F_{\bar x}\) to equal \(x\),
+by comparing a selection of \(T\) heavy positions with \(x\) and \(t\)
+heavy positions. This is the single-outside-term comparison already justified.
+Thus for nonheavy projections only singleton fibers or empty fibers are
+possible. For an empty fiber retain all \(n\) lifts but use at most one
+lift at that projection. The cap is \(t\) per outside residue.
+
+For the positions selected so far let \(Z\) be the set in \(G\) of \(n\)-term
+coordinate sums projecting to zero. A necessary condition is
+\[
+ |Z|\le1,\qquad Z\cap nD_0=\varnothing. \tag{16}
+\]
+Indeed \(nA_0+v\Delta=0\) for each \(v\in Z\), and \(v=ny\) would mean
+that the term at \(y\) projects to zero. Such a position cannot repeat.
+Failures of (16) and of permissible short-sum injectivity persist under
+extension.
+
+\step{Minimum total.} For a triple \(0,x,y\) with \(s\) allowed outside
+residues and no empty fiber, let \(P_0=\max(n+2t+1,2n-st)\).
+Reduce the heavy counts to total \(P_0\) while keeping each at least \(T\),
+possible since \(P_0\ge3T\). Enumerate triples of counts in \([T,H_*]\)
+with this total. For each, enumerate all available compositions
+\((n-i-j,i,j)\) and test the sums \(ix+jy\) against (16).
+This rule succeeds only if each triple fails the test.
+
+\step{Capacity.} For a triple as above enumerate all heavy counts \(A,B,C\)
+of total in \([P_0,2n]\). Check heavy sums first. For each available outside
+value \(v\) individually increase its count to \(t\), stopping at a violation
+of (16) or when a repeated outside position would project to zero.
+The checker forms all completions with the three heavy counts modulo \(n^2\).
+If the resulting upper bounds sum to less than \(2n-A-B-C\), this profile
+is excluded. Otherwise test two distinct outside values together at every
+pair of counts within their bounds. Counting also the possibilities with
+one count zero gives an upper bound on their joint contribution.
+Sum the savings over disjoint pairs only. The rule accepts an exclusion
+only if the resulting total is strictly too small.
+
+\step{Position recursion.} For larger supports or remaining cases, start
+with \(T\) copies of every heavy class. Increase each class up to \(H_*\).
+For \(q\) classes and \(s\) possible outside residues, require heavy total
+at least \(\max(n+(q-1)t+1,qT,2n-st)\). For each outside residue either
+skip it or choose one lift and a count from 1 to \(t\). Maintain every
+\(j\)-term sumset \(R_j,\ 0\le j\le n\). Initially \(R_0=\{0\}\) and
+the others are empty. Adding \(x\) replaces \(R_j\) by
+\(R_j\cup(x+R_{j-1})\), using the old rows. The independent checker packs
+bit \(j n^2+y\) for coordinate \(y\) and shifts with wrap in each row.
+Test (16) and injectivity at the permitted length. Trial additions of each
+remaining outside class give individual upper bounds, so a node can be
+discarded if their sum cannot fill the remaining positions. Otherwise branch
+on every possible first occupied class, lift and multiplicity. Reaching length
+\(2n\) with no violation would reject the certificate.
+
+\subsection{Replay totals}
+The files \file{sun_supports.jsonl.gz} and \file{sun_primes.jsonl.gz}
+record supports, rule indices, coordinate changes and ordinary reserve
+witnesses. The checker recomputes recursion leaves and capacity tests.
+For each modulus it checks the exact support set and that every listed
+rule is used. Different anchor pairs may yield equivalent records.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule Range & Moduli & Support records\\\midrule
+Odd composite, 15 through 115 &27&34,875\\
+Even, 10 through 38 &15&20,678\\
+Even, 40 through 124 &43&83,526\\
+Prime, 11 through 113 &26&20,523\\\midrule
+Total &111&159,602\\\bottomrule
+\end{tabular}
+\end{center}
+The composite records refer to 10,616 distinct rules in the per-modulus tables,
+and the prime records to 2,563. To check the certificates and the intermediate
+parameter ranges, run the following commands in the repository root.
+\begin{verbatim}
+python -B sun_check_base.py
+python -B sun_check_certificates.py
+python -B sun_check_certificates.py --primes
+python -B sun_parity_reserve_audit.py
+\end{verbatim}
+The full replay, \file{python -B sun_verify.py}, also runs the original
+composite searches, exact small-modulus solver, parameter and regression
+checks. Keep assertions enabled. See \file{REPLAY.txt} for the output.
+
+\section{Primes and conclusion of the induction}
+\label{sec:prime}
+We give the prime case separately to specify precisely which parts of the
+composite argument carry over. No classification of exceptional sequences
+with a marked nonunit is required.
+
+\step{Completion over a prime field.} For odd \(p\), delete \(2v\) positions
+from an exceptional sequence of length \(2p\), \(1\le v\le(p-1)/2\).
+If all remaining multiplicities are at most \(p-2v+1\), balance as before
+into \(X,Y\) of length \(k=p-v\) with cap \(b=(p-2v+1)/2\).
+On either side arrange equal residues consecutively, then distribute cyclically
+into \(b\) sets. Each set has distinct residues and is nonempty.
+Repeated Cauchy--Davenport gives at least \(k-b+1=(p+1)/2\) sums by taking
+one from each. Thus \(\sigma(Y)+\Sigma_b(X)-\Sigma_b(Y)=C_p\) after projection.
+The prescribed comparison works whenever the deletions give the stated cap.
+For arbitrary deletions \(2v\le m+1\) suffices.
+
+\step{Small primes and multiplicity.} At \(p=2\), two of three odd terms
+agree modulo 4 and have sum \(2\bmod4\). At \(p=3\) the input multiplicity
+bound already contradicts the length. Otherwise append \(z\) as before.
+First delete two positions of any class reaching \(p\), giving the cap
+\(p-1\). Completion forces its lifts equal, impossible. Now all pairs can
+be deleted, giving injectivity on the support. Section~\ref{sec:extreme}
+excludes multiplicity \(p-1\) because center differences are units.
+For \(m=2\), replace one noncentral position by a center. The unique
+\(p-1\) class excludes exceptionality of the changed sequence. A witness
+using at least two noncentral terms is already available before the change,
+and one noncentral term cannot complete by itself. For \(p=5\) there are
+now at most two per nonzero class plus one zero, fewer than ten positions.
+
+For \(p=7,\ m=3\), (1)--(3) require only the preceding unique-maximum
+arguments for \(m=1,2\) and \(3m-3\le7\). Thus two disjoint zero pairs
+leave six terms zero-sum-free or minimally zero-sum. Five projections agree,
+contradicting the cap 4. With every multiplicity now at most 3, completion
+at \(v=2\) gives (7) with 2 instead of \(t\). Its left side is at least
+\(14\cdot2/3>8\), impossible.
+
+\step{Two heavy classes.} For \(p\ge11\) the uniform bound applies.
+Put \(t=\lfloor(p+3)/8\rfloor,\ T=t+1\). Then \(2T\le m+1\), so all sums
+up to length \(T\) lift injectively at each fixed length.
+If \(q=2\), \(2m\le p-t-1\) excludes 11 and 13. For \(p\ge17\) take
+\(B=\min(m,\lfloor p/3\rfloor)\), so \(B\ge5,\ 4B\ge p+3,\ m-t\ge4\).
+In (10) each center loses at least \(v-1\) terms for \(v\le B\).
+In the three-segment comparison each loses at least \(v-2\) for
+\(v\le2+p-3B\le B-1\). Both give the required cap \(p-2v+1\).
+The auxiliary \(t'=\lceil(B-2)/2\rceil\) also satisfies \(2t'\le m+1\).
+For \(17,19,23\) the values of \(B\) are \(5,6,7\) and those of
+\(W=p-3B\) are \(2,1,2\). Direct substitution verifies the three-segment
+inequalities \(W\le\min(p/4,m-2)\), \(L\ge\lceil4W/3\rceil+2\),
+\(p+m\ge4t+2W+1,\ 3m+s-2t-2W\ge2,\ p/3+s-3\ge2t\).
+For larger primes use the general estimates. In the two-segment argument
+the improved width is \(p-4\) or more, and \(4B+p-4\ge2p-1\).
+For \(c=3\) the bounds \(H+L-2(B-2)\ge3t\) and
+\(3B+3m-t\ge p+11\) hold as well. Thus \(q\ge3\).
+
+\step{At least three heavy classes.} At \(11\le p\le115\) use the prime
+records in Section~\ref{sec:check}. Each pair of anchors normalizes to
+\(0,1\). Every \(T\)-term comparison is allowed, and the ordinary reserve
+only needs \(2(u+1)\le m+1\). Empty fibers retain all possible lifts.
+For \(p\ge117\) use the ranges \(117\)--\(171\), \(173\)--\(252\) and
+\(p\ge253\), taking \(T,T,t\) in the triangle and compression arguments,
+respectively. All anchor differences have order \(p^2\) in \(G\).
+Thus \(g=1\) and the common difference in (13) is automatically a unit.
+Where (6) was used, keep only \(2v\le m+1\). The other estimates are
+integer bounds on counts and widths. For the nine primes in the first
+range, the check of (15) has 2,106 support cases and 12,366 directions
+with minimum margin 4. The other ranges use the analytic estimates.
+
+\step{Conclusion.} If a least counterexample exists, the prime argument and
+the four base cases leave a composite \(n\ge10\). All proper divisors greater
+than one satisfy the assertion. Sections 2--7 give \(m>(n+7)/4\) and
+\(q\ge3\). For odd composites the progression and interval arguments apply
+from 117 onward, and for even composites from 126 onward. The smaller
+remaining moduli are precisely the three composite ranges in the replay
+table. Subject to the finite checks detailed above, these alternatives
+exhaust the least counterexample. This concludes the proposed proof.\finish
+
+\step{Status and disclosure.} The argument and computations are presented
+for independent review. Kimi and OpenAI Codex assisted with mathematical
+development, writing, programming and cross-checking. The replay verifies
+the stated finite computations under the mathematical reductions.
+The manuscript has not undergone external peer review or formal verification.
+
+\begin{thebibliography}{9}
+\bibitem{Sun} Z.-W. Sun, \emph{On zero-sum problems of new types},
+\href{https://arxiv.org/abs/2606.18234v5}{arXiv:2606.18234v5}.
+See Conjecture 1.1(i) and Lemma 4.1.
+\bibitem{Lin} C. Lin, \emph{The zero-sum constant \(\mathsf{s}_p^*\) and inverse problem},
+\href{https://arxiv.org/abs/2611.14248v1}{arXiv:2611.14248v1}.
+See Section 3 and Lemma 4.4.
+\bibitem{Gry} D. J. Grynkiewicz,
+\emph{Representing Sequence Subsums as Sumsets of Near Equal Sized Sets},
+\href{https://arxiv.org/abs/1910.11807}{arXiv:1910.11807}.
+See Theorems B and C.
+\bibitem{SC} S. Savchev and F. Chen,
+\emph{Long zero-free sequences in finite cyclic groups},
+\href{https://arxiv.org/abs/math/0602568}{arXiv:math/0602568}.
+See Theorem 8.
+\end{thebibliography}
+\end{document}

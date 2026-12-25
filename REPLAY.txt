@@ -1,0 +1,43 @@
+Draft v1  |  2026-12-25T07:49:24Z
+Python 3.12.4  |  python -B sun_verify.py
+
+Running sun_composite_exact 4 6 8 9
+n=4: 4 orbit representatives; feasible bad lift: None
+n=6: 375 orbit representatives; feasible bad lift: None
+n=8: 10823 orbit representatives; feasible bad lift: None
+n=9: 49140 orbit representatives; feasible bad lift: None
+Running sun_check_base
+4 4 witnesses, 6 profiles covered
+6 375 witnesses, 735 profiles covered
+8 10823 witnesses, 42252 profiles covered
+9 49140 witnesses, 294624 profiles covered
+Running sun_even_exception
+12 4 profiles rejected
+18 36 profiles rejected
+24 384 profiles rejected
+30 750 profiles rejected
+Running sun_even_low
+Matched sun_even_10_38 15 20678
+Running sun_even_supports
+Matched sun_even_40_124 43 83526
+Running sun_heavy_supports
+Matched sun_odd_check 27 34875
+Running sun_support_audit
+triangle checks 414882
+capacity comparisons 12000
+small triangle outside positions OK
+Running sun_parity_reserve_audit
+even parameter bounds passed for 10..10000
+[117, 119, 121, 123, 125, 129, 133, 135, 141, 143, 145, 147, 153, 155, 159, 161, 165, 169, 171]
+support cases 4446 endpoint directions 26106 minimum margin 1
+prime 117..171 support cases 2106 endpoint directions 12366 minimum margin 4
+even 126..252 support cases 14976 endpoint directions 87936 minimum margin 4
+Running sun_reduction_bounds
+odd composite parameter bounds through 10001 passed
+reserve supports checked at lengths 23 and 32: 234
+odd composite moduli below cutoff, excluding 9: 46 [15, 21, 25, 27, 33, 35, 39, 45, 49, 51, 55, 57, 63, 65, 69, 75, 77, 81, 85, 87, 91, 93, 95, 99, 105, 111, 115, 117, 119, 121, 123, 125, 129, 133, 135, 141, 143, 145, 147, 153, 155, 159, 161, 165, 169, 171]
+Running sun_check_certificates
+85 moduli, 139079 records {'free': 722, 'prune': 11320, 'capacity': 1156, 'floor': 7398, 'parity': 76, 'gap': 67, 'unit4': 216, 'parity4': 1124, 'reserve': 116439, 'index3': 100, 'unit3': 172, 'parity3': 214, 'nonunit': 75}
+Running sun_check_certificates --primes
+26 moduli, 20523 records {'free': 81, 'prune': 822, 'gap': 12, 'floor': 806, 'reserve': 18682, 'capacity': 120}
+Finite checks reproduced. The mathematical reductions require separate review.

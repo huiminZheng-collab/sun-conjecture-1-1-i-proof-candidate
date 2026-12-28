@@ -8,6 +8,8 @@ Computer-assisted proof candidate · Draft 1.1 · 2026-12-25T10:26:00Z (2026-12-
 
 Given $2n-1$ integers, none divisible by $n>1$, can we always choose $n$ or $n+1$ positions whose sum is divisible by $n$ but not by $n^2$? This is [Conjecture 1.1(i) of Zhi-Wei Sun](https://arxiv.org/pdf/2606.18234v5#page=2). The manuscript proposes a proof for all moduli. It covers only part (i) and awaits independent review.
 
+**[Lean 4.36.0 proof](https://github.com/huiminZheng-collab/sun-conjecture-1-1-i-lean) · 2026-12-28.** The companion theorem [`Sun.Pilot.sunAllInt`](https://github.com/huiminZheng-collab/sun-conjecture-1-1-i-lean/blob/4b7731b4756ca6472674aa05c4827507a5135c8f/Glue/Sun39End.lean) proves part (i) for every $n\ge 2$. It uses a different argument for primes and its own finite certificates. The manuscript’s intermediate claims and Python checks still require separate review.
+
 **Correction to v1.** The original Chinese draft made an incorrect assertion about the order of an element modulo $n^2$. The example $n=175$, $X=7$ gives order $4375$, a multiple of 7. Section 10 of the English paper supplies a different argument by clearing a single denominator. Both current editions include that correction. See the [revision record](VERSION.md) and [original v1 snapshot](https://github.com/huiminZheng-collab/sun-conjecture-1-1-i-proof-candidate/tree/725ecd1d51fef9c37c929567efe1880a6916767a).
 
 ## Guide to the argument
@@ -43,13 +45,15 @@ The expected counts are 60,342 base certificates covering 337,617 multiplicity v
 
 [Replay output](REPLAY.txt) · [Versions, changes and build instructions](VERSION.md) · [SHA-256 manifest](SHA256SUMS.txt)
 
-Kimi and OpenAI Codex assisted with the mathematical work, writing, programming and review. No external peer review or formal verification is claimed.
+Kimi and OpenAI Codex assisted with the mathematical work, writing, programming and review. No external peer review is claimed.
 
 ---
 
 ## 中文阅读说明
 
 **指定长度的零和子列与模平方提升**　·　修订稿 v1.1　·　待独立审查
+
+**[Lean 4.36.0 形式化证明](https://github.com/huiminZheng-collab/sun-conjecture-1-1-i-lean) · 2026-12-28**　定理 [`Sun.Pilot.sunAllInt`](https://github.com/huiminZheng-collab/sun-conjecture-1-1-i-lean/blob/4b7731b4756ca6472674aa05c4827507a5135c8f/Glue/Sun39End.lean) 已证明猜想 1.1(i) 对所有 $n\ge 2$ 成立。形式化证明在素数情形采用了不同的论证，并使用独立的一套有限证书。论文中的中间结论和 Python 检查仍需单独复核。
 
 本版已修正初稿第 825 行关于元素阶与 7 互素的错误推断。两种语言的修订稿都改用一次清分母的证明。计算证书与程序沿用原版本。[勘误与版本记录](VERSION.md)中保留了初稿的固定链接。
 
